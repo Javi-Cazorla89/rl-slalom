@@ -117,6 +117,17 @@ def test_courses():
     assert all(0 < row[4] <= 30 for row in rows)
 
 
+def test_extracted_actor():
+    from ski import make_skier, weights, command
+    import torch
+    torch.set_num_threads(1)
+    agent = make_skier("P3", 42)
+    obs = agent.get_env().reset()
+    layers = weights(agent)
+    np.testing.assert_allclose([command(layers, x) for x in obs], agent.predict(obs, deterministic=True)[0], atol=1e-6)
+    agent.get_env().close()
+
+
 def test_simple_failure_strategies():
     for seed in range(5000, 5020):
         scores = []
