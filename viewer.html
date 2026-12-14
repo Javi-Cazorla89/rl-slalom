@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slalom · Race replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1926;color:#edf6fb;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{width:min(1360px,96vw);margin:auto}header,.row,.controls,.choice,.score{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:82px}h1{font-size:24px;letter-spacing:-.6px;display:flex;align-items:center;gap:13px;margin:0}h1 b{font-weight:400;color:#92a9ba;font-size:16px;border-left:1px solid #456076;padding-left:14px}
+small,.tiny,label{font:600 11px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:1.55px;text-transform:uppercase;color:#9eb4c6}
+nav{display:flex;gap:10px;align-items:center}select,button{font:inherit;font-weight:550;cursor:pointer;background:#162b3e;color:inherit;border:1px solid #31495c;border-radius:8px;padding:10px 12px}
+button:hover,select:hover{background:#244159}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #7ee9ff}
+.grid{display:grid;grid-template-columns: minmax(0,1fr) 357px;gap:20px}
+.snow{position:relative;overflow:hidden;border-radius:16px;background:#d9e7ee;min-height:570px}#race{position:absolute;inset:0;width:100%;height:100%}
+.clock,.map{position:absolute;border-radius:11px;background:rgba(9,28,44,.89);box-shadow:0 6px 25px #102f4922}
+.clock{top:18px;left:18px;min-width:145px;padding:12px 16px}.digits{font-size:29px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.6px;margin-top:3px}
+.map{top:18px;right:18px;width:86px;text-align:center;padding:11px 0 4px}#map{display:block;width:100%;height:183px}
+aside{display:grid;gap:12px}.card{background:#122637;border:1px solid #263d50;border-radius:14px;padding:17px 19px}
+.choice select{background:#112536;padding:7px 5px;font-weight:650;border-color:#385065;min-width:154px}
+.tag{color:var(--c);display:flex;align-items:center;font-size:13px;font-weight:650;gap:7px}.tag:before{content:"";width:10px;height:10px;background:currentColor;border-radius:50%}
+.score{margin:15px 0 12px}.value{font-size:29px;font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:-.8px}.unit{font-size:12px;letter-spacing:0;color:#a6bbc9}
+.detail{display:grid;grid-template-columns:67px 1fr 40px;gap:12px;align-items:center;font-size:12px;color:#bed0de;margin-top:8px;font-variant-numeric:tabular-nums}.detail span:last-child{text-align:right}
+.track{height:6px;border-radius:5px;background:#2e4559;position:relative;overflow:hidden}.track i{display:block;background:var(--c);height:100%;position:absolute}.turn:after{content:"";position:absolute;background:#fff9;left:50%;height:100%;width:1px}
+#chart{width:100%;height:92px;display:block;margin-top:11px}p{margin:8px 0 0;color:#a8bed0;line-height:1.45;font-size:13px}
+.controls{margin:15px 0;gap:15px}#play{background:#b4f158;color:#102334;border:0;width:110px;padding:12px}
+input{flex:1;accent-color:#b4f158;min-width:60px;cursor:pointer}footer{display:flex;justify-content:space-between;color:#91acbe;font-size:12px;padding:12px 0 20px;gap:20px}
+#end{font-size:13px;font-variant-numeric:tabular-nums}#source{color:#b4f158}.hint{position:absolute;bottom:15px;left:16px;padding:8px 12px;border-radius:7px;background:#f7fdffe6;color:#213e53;font-weight:550;font-size:12px}
+@media(max-width:930px){main{width:94vw}.grid{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}.snow{height:56vh;min-height:385px}.plot{grid-column:span 2}header{flex-wrap:wrap;height:auto;margin:17px 0}.map{transform-origin:top right;transform:scale(.8)}}
+@media(max-width:630px){aside{grid-template-columns:1fr}.plot{grid-column:auto}nav{width:100%;gap:5px}nav>*{min-width:0;font-size:12px;padding:9px 5px}.controls{gap:7px}.controls>*{font-size:12px;padding:8px}#play{width:auto}footer{flex-direction:column}.clock{transform:scale(.8);transform-origin:top left}.map{transform:scale(.63)}.hint{font-size:11px}h1{font-size:20px}}
+@media(max-width:930px){main{display:flex;flex-direction:column}.grid{display:contents}aside{order:3}footer{order:4;gap:8px}.controls{margin:12px 0}.snow{height:clamp(360px,55vh,600px)}}
+</style>
+<main><header><h1><svg width="40" height="32" viewBox="0 0 40 32" fill="none" aria-hidden="true"><path d="M2 27L16 4L29 27H2Z" stroke="#b4f158" stroke-width="3"/><path d="M19 27L29 11L38 27H19Z" fill="#b4f158"/></svg>Slalom <b>Race replay</b></h1>
+<nav><select id="bank" aria-label="Course conditions"><option value="rhythm">Rhythm change</option><option value="standard">Standard</option><option value="ice">Reduced grip</option><option value="fast">Fast entry</option></select><select id="course" aria-label="Course number"></select><button id="next">Next course →</button></nav></header>
+<div class="grid"><section class="snow"><canvas id="race"></canvas><div class="clock"><small>Race clock</small><div class="digits" id="clock"></div></div><div class="map"><small>Course</small><canvas id="map"></canvas></div><div class="hint" id="hint"></div></section>
+<aside><div id="a"></div><div id="b"></div><section class="card plot"><div class="row"><small>Speed over time</small><small>km/h</small></div><canvas id="chart"></canvas>
+<p>Choose two controllers to compare their lines. Pbit gets the next turn’s direction. P1, P2 and P3 see one, two or three gates.</p></section></aside></div>
+<div class="controls"><button id="play">▶ Play</button><button id="reset" title="Restart" aria-label="Restart">↺</button><input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="Elapsed time"><span id="end"></span><select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></div>
+<footer><span id="source"></span><span>Demonstration courses · Simulated point mass · Space to play or pause</span></footer></main>
+<script>
+const data=/*DATA*/null, $=id=>document.getElementById(id);
+const racers=['a','b'], colours=['#ff7046','#47dcff'], ink=['#e74319','#0077bd'];
+const labels={P1:'P1 · One gate',Pbit:'Pbit · Turn cue',P2:'P2 · Two gates',P3:'P3 · Three gates',pursuit:'Centre rule',lookahead:'Preview rule'};
+for(let i=0;i<24;i++)$('course').add(new Option('Course '+String(i+1).padStart(2,'0'),i));
+$('course').value=15;
+racers.forEach((id,j)=>{
+ $(id).className="card"; $(id).style.setProperty('--c',colours[j]);
+ $(id).innerHTML='<div class="choice"><span class="tag">Racer '+(j+1)+'</span><select id="m'+id+'" aria-label="Controller '+(j+1)+'"></select></div><div class="score"><div><small>Speed</small><div class="value"><span id="v'+id+'"></span> <span class="unit">km/h</span></div></div><div><small>Gates</small><div class="value"><span id="g'+id+'"></span><span class="unit"> / 10</span></div></div><div><small>Status</small><div id="s'+id+'" style="margin-top:7px;font-size:14px"></div></div></div>'+['Turn','Brake'].map(k=>'<div class="detail"><span>'+k+'</span><div class="track '+k.toLowerCase()+'"><i id="'+k+id+'"></i></div><span id="n'+k+id+'"></span></div>').join('');
+ for(let k in labels)$('m'+id).add(new Option(labels[k],k));$('m'+id).value=j?'P2':'P1';
+});
+$('source').textContent='PPO · '+(data.stage==='pilot'?'Development pilots':'Final policies')+' · Training seed '+data.seed+' · '+(data.stage==='pilot'?'204,800':'1,024,000')+' steps';
+let animation,t=0,duration=0,playing=false,previous=0,course,tracks,ends,frames;
+function canvas(id){
+ const el=$(id), w=el.clientWidth,h=el.clientHeight,d=Math.min(devicePixelRatio,2);
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);return [c,w,h];
+}
+function line(c,points,col,width=1){c.beginPath();for(let [x,y] of points)c.lineTo(x,y);c.lineJoin='round';c.lineCap='round';c.strokeStyle=col;c.lineWidth=width;c.stroke()}
+function poly(c,p,col){c.beginPath();for(let a of p)c.lineTo(...a);c.closePath();c.fillStyle=col;c.fill()}
+function dot(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+function sample(path,s){
+ const i=Math.min(Math.floor(s*10),path.length-2),a=path[i],b=path[i+1],f=Math.min(1,Math.max(0,(s-a[0])/(b[0]-a[0])));
+ return a.map((v,k)=>k>=5?(f===1?b[k]:v):v+f*(b[k]-v))
+}
+function pine(c,x,y,size){
+ c.save();c.translate(x,y);c.scale(size,size);
+ poly(c,[[0,5],[25,14],[10,-5]],'#769bb452');
+ for(let k=0;k<3;k++){
+  let a=10-k*2,b=5-k*7;
+  poly(c,[[-a,b],[0,b-19],[a,b],[0,b-3]],['#163b45','#215059','#37676a'][k]);
+  poly(c,[[-a+1,b-4],[0,b-19],[a-1,b-4],[0,b-7]],'#d4e5ed');
+  poly(c,[[-a+1,b-4],[0,b-19],[0,b-7]],'#fbfeff')
+ } c.restore()
+}
+function skier(c,x,y,a,j){
+ c.save();c.translate(x,y);c.rotate(-a);
+ c.fillStyle='#40657e55';c.beginPath();c.ellipse(6,5,10,6,.45,0,7);c.fill();
+ for(let side of [-1,1]){
+  line(c,[[side*4,-12],[side*4,11],[side*3,14]],'#102535',3.3);
+  line(c,[[side*4,3],[side*4,10]],colours[j],1.6);
+  line(c,[[side*8,3],[side*13,-11]],'#36566b',1.2);
+  line(c,[[0,-2],[side*6,1],[side*9,4]],ink[j],4.6)
+ }
+ line(c,[[0,-5],[0,2]],'#162937',10);dot(c,0,-1,6,ink[j]);dot(c,0,3,5,'#162a3d');dot(c,0,4,3.8,'#fff');line(c,[[-3,6],[3,6]],ink[j],2.2);c.restore();
+}
+function draw(){
+ frames=tracks.map(q=>sample(q.path,t));
+ const [c,w,h]=canvas('race'),scale=Math.min(w/46,h/41),ahead=Math.max(...frames.map(r=>r[2])),mid=Math.min(ahead,course.gates.at(-1)[1]-h/scale*.47);
+ const X=x=>w/2+x*scale,Y=y=>h*.30+(y-mid)*scale;
+ let gradient=c.createLinearGradient(0,0,w,h);gradient.addColorStop(0,'#afccde');gradient.addColorStop(.28,'#e1eff8');gradient.addColorStop(.58,'#f9fcff');gradient.addColorStop(1,'#b7d5e6');
+ c.fillStyle=gradient;c.fillRect(0,0,w,h);
+ for(let i=-100;i<=100;i++){let x=X(i*.22);line(c,[[x,0],[x,h]],i%5?'#85aec013':'#fff7',1)}
+ for(let j of [-1,1]){
+   const x=X(j*18.6);line(c,[[x,0],[x,h]],'#669bba80',2);
+   for(let i=-12;i<155;i++){
+    let yy=Y(i*2.35); if(yy < -50 || yy>h+70)continue;
+    if(i%3===0)line(c,[[x,yy],[x,yy+9]],'#496f87',3);
+    for(let n=0;n<6;n++){const q=Math.sin(36*i+22*n+j);
+      pine(c,X(j*(20+n*2.2+q)),yy+q*19,(.8+.28*q)*Math.max(1,scale/13))}
+   }
+ }
+ c.font='bold 11px system-ui';c.textAlign='center';
+ for(let [i,[x,y,b]] of course.gates.entries()){
+   let u=X(x),v=Y(y),r=b*scale,cl=i%2?'#1e70bb':'#e14149';
+   if(v< -10||v>h+26)continue;
+   line(c,[[u-r,v],[u+r,v]],cl+'55',2);
+   for(let side of [-1,1]){
+    let z=u+side*r;
+    line(c,[[z,v],[z+17,v+5]],'#7d9bac77',4);line(c,[[z,v],[z,v-20]],'#1b3b56',2);
+    poly(c,[[z,v-20],[z+side*14,v-18],[z+side*14,v-9],[z,v-11]],cl);dot(c,z,v,3,cl)
+   }
+   c.fillStyle='#446076';c.fillText(String(i+1).padStart(2,'0'),u-r-28,v-5);
+   if(i===9)for(let k=0;k<16;k++)for(let m=0;m<2;m++){c.fillStyle=(k+m)%2?'#243747':'#fff';c.fillRect(u-r+2*r*k/16,v+m*4,2*r/16+.5,4)}
+ }
+ tracks.forEach((q,j)=>{
+   const f=frames[j],id=racers[j],end=t>=ends[j],trail=q.path.filter(p=>p[0]<t&&Y(p[2])>-30).concat([f]).map(p=>[X(p[1]),Y(p[2])]);
+   line(c,trail,'#ffffffaa',6);line(c,trail,ink[j],3);
+   if(end&&q.reason!=='finish'){
+    let x=X(f[1]),y=Y(f[2]);dot(c,x,y,10,ink[j]);for(let k of [-1,1])line(c,[[x-4,y+k*4],[x+4,y-k*4]],'white',2)
+   }else skier(c,X(f[1]),Y(f[2]),Math.atan2(f[3],f[4]),j);
+   $('v'+id).textContent=(3.6*Math.hypot(f[3],f[4])).toFixed(1);
+   $('g'+id).textContent=f[7];$('s'+id).textContent=end?(q.reason==='finish'?ends[j].toFixed(2)+' s':q.reason==='miss'?'Missed '+(f[7]+1):q.reason):'Racing';
+   for(let k of ['Turn','Brake']){
+    const a=k==='Turn'?f[5]:(f[6]+1)/2,bar=$(k+id);
+    bar.style.left=(k==='Turn'?50+50*Math.min(0,a):0)+'%';bar.style.width=(Math.abs(a)*(k==='Turn'?50:100))+'%';
+    $('n'+k+id).textContent=Math.round(100*a)+'%';
+   }
+ });
+ $('clock').textContent=t.toFixed(2)+' s';$('seek').value=t/duration;
+ const [m,mw,mh]=canvas('map'),mx=x=>mw/2+x*2.3,my=y=>7+y*(mh-16)/course.gates.at(-1)[1];
+ line(m,[[mw/2,7],...course.gates.map(g=>[mx(g[0]),my(g[1])])],'#91abc1',1.5);
+ course.gates.forEach(([x,y])=>line(m,[[mx(x)-4,my(y)],[mx(x)+4,my(y)]],'#d2dee6',2));
+ frames.forEach((f,j)=>dot(m,mx(f[1]),my(f[2]),4,colours[j]));
+ const [p,pw,ph]=canvas('chart'),px=s=>25+s*(pw-29)/duration,py=v=>ph-6-v*(ph-12)/88;
+ p.font='10px system-ui';p.fillStyle='#8da6b6';
+ for(let v of [0,20,40,60,80]){line(p,[[25,py(v)],[pw,py(v)]],'#2a4457');p.fillText(v,1,py(v)+3)}
+ tracks.forEach((q,j)=>line(p,q.path.map(f=>[px(f[0]),py(Math.hypot(f[3],f[4])*3.6)]),colours[j],2));
+ line(p,[[px(t),0],[px(t),ph]],'#f6f9ff88');
+}
+function load(){
+ course=data.courses[+$('course').value][$('bank').value];tracks=racers.map(id=>course[$('m'+id).value]);
+ ends=tracks.map(r=>r.path.at(-1)[0]);duration=Math.max(...ends);
+ $('end').textContent=duration.toFixed(2)+' s';$('hint').textContent='18° slope  ·  '+($('bank').value==='ice'?'9.5':'13')+' m/s² grip  ·  '+($('bank').value==='fast'?'17':'14')+' m/s entry';
+ t=Math.min(3.2,duration*.38);pause();draw()
+}
+function pause(){cancelAnimationFrame(animation);playing=false;$('play').textContent='▶ Play'}
+function loop(now){if(!playing)return;t=Math.min(duration,t+(now-previous)/1000*+$('speed').value);previous=now;draw();if(t>=duration)pause();else animation=requestAnimationFrame(loop)}
+$('play').onclick=()=>{if(playing)return pause();if(t>=duration)t=0;playing=true;previous=performance.now();$('play').textContent='Ⅱ Pause';animation=requestAnimationFrame(loop)};
+$('reset').onclick=()=>{pause();t=0;draw()};$('seek').oninput=()=>{pause();t=duration*$('seek').value;draw()};
+$('next').onclick=()=>{$('course').value=(+$('course').value+1)%24;load()};
+for(let k of ['ma','mb','bank','course'])$(k).onchange=load;
+onresize=draw;onkeydown=e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('play').click()}};load();
+</script></html>
