@@ -1,0 +1,7 @@
+{\tstyle\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Setting & Hopper & Slalom \\
+\midrule
+@@trainingrows@@
+\bottomrule
+\end{tabular*}\par}

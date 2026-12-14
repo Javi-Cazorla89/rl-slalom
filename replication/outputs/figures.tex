@@ -1,0 +1,33 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[margin=16.5mm]{geometry}
+\usepackage{fontspec,xcolor,booktabs,tikz}
+\setmainfont{Times New Roman}
+\definecolor{ink}{HTML}{142E40}
+\definecolor{muted}{HTML}{465E6D}
+\definecolor{gridcol}{HTML}{C6D4D9}
+\definecolor{teal}{HTML}{006955}
+\definecolor{blueA}{HTML}{006FA9}
+\definecolor{orangeB}{HTML}{BA4A00}
+\newcommand{\pA}{\textbf{\textcolor{orangeB}{P1}}}
+\newcommand{\pB}{\textbf{\textcolor{blueA}{P2}}}
+\newcommand{\tstyle}{\fontsize{9.5}{11.5}\selectfont\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{2.8pt}}
+\newcommand{\heading}[1]{\par\bigskip{\large\bfseries\color{ink}#1\par}\medskip}
+\setlength{\parindent}{0pt}
+\begin{document}
+\heading{1 \quad Slalom paths}
+\makebox[\linewidth][c]{\input{race.tex}}
+\heading{2–3 \quad Hopper and paired TD3 completion}
+\input{hopper.tex}\hfill\input{seeds.tex}
+\heading{4–5 \quad Completion and change in preview gain}
+\input{pace.tex}\hfill\input{interact.tex}
+\newpage
+\heading{6 \quad Alternative gate positions}
+\makebox[\linewidth][c]{\input{probes.tex}}
+\heading{Tables 1 and 3 \quad Settings and gap checks}
+\begin{minipage}[t]{.481\textwidth}\input{table1.tex}\end{minipage}\hfill
+\begin{minipage}[t]{.481\textwidth}\input{table3.tex}\end{minipage}
+\heading{Table 2 \quad Completion by bank}
+\input{table2.tex}
+\heading{Table 4 \quad Held-out comparison}
+\input{table4.tex}
+\end{document}

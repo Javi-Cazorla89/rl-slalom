@@ -1,0 +1,13 @@
+{\tstyle\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Gaps & Brake & \pA & \pB & Gain (pp)\\
+\midrule
+Short & Learned & @@short0P1@@ & @@short0P2@@ & @@short0C@@\\
+Long & Learned & @@long0P1@@ & @@long0P2@@ & @@long0C@@\\
+\midrule
+Short & 12 & @@short12P1@@ & @@short12P2@@ & @@short12C@@\\
+Long & 12 & @@long12P1@@ & @@long12P2@@ & @@long12C@@\\
+Short & 16 & @@short16P1@@ & @@short16P2@@ & @@short16C@@\\
+Long & 16 & @@long16P1@@ & @@long16P2@@ & @@long16C@@\\
+\bottomrule
+\end{tabular*}\par}

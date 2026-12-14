@@ -1,0 +1,61 @@
+{
+  "method": "random",
+  "seed": 3000,
+  "settings": {
+    "name": "hopper_random_seed3000",
+    "folder": ".",
+    "experiment": "hopper",
+    "regime": "random",
+    "env_id": "Hopper-v5",
+    "steps": 0,
+    "test_every": null,
+    "test_seeds": [
+      3000,
+      3001,
+      3002,
+      3003,
+      3004,
+      3005,
+      3006,
+      3007,
+      3008,
+      3009
+    ],
+    "threads": 1,
+    "deterministic": false,
+    "status": "complete",
+    "limit": 1000,
+    "action_seeds": [
+      33000,
+      33001,
+      33002,
+      33003,
+      33004,
+      33005,
+      33006,
+      33007,
+      33008,
+      33009
+    ],
+    "steps_done": 0
+  },
+  "seconds": 0.055,
+  "source": "hopper",
+  "versions": {
+    "python": "3.11.18",
+    "torch": "2.15.0",
+    "gymnasium": "1.2.3",
+    "numpy": "2.4.6",
+    "processor": "arm",
+    "system": "Darwin",
+    "stable_baselines3": "2.9.2",
+    "myosuite": "3.1.0",
+    "mujoco": "3.17.0",
+    "mjviser": "0.0.16",
+    "scipy": "1.17.1",
+    "machine": "arm64",
+    "macOS": "26.6.2",
+    "hardware": "Apple M4, 10 cores, 16 GiB, MacBook Air"
+  },
+  "date": "2026-12-13 19:19"
+}

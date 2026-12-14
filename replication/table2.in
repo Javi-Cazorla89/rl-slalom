@@ -1,0 +1,10 @@
+{\tstyle\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Conditions & \pA{} & \pB{} & Gain (pp) & Centre & Preview rule\\
+\midrule
+Standard & @@standardP1C@@ & @@standardP2C@@ & @@standardXC@@ & @@standardpursuit@@ & @@standardlookahead@@ \\
+Rhythm & @@rhythmP1C@@ & @@rhythmP2C@@ & @@rhythmXC@@ & @@rhythmpursuit@@ & @@rhythmlookahead@@ \\
+Fast entry & @@fastP1C@@ & @@fastP2C@@ & @@fastXC@@ & @@fastpursuit@@ & @@fastlookahead@@ \\
+Low grip & @@iceP1C@@ & @@iceP2C@@ & @@iceXC@@ & @@icepursuit@@ & @@icelookahead@@ \\
+\bottomrule
+\end{tabular*}\par}

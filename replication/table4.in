@@ -1,0 +1,11 @@
+{\tstyle\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrrrr@{}}
+\toprule
+Target & \multicolumn{3}{c}{Completion (\%)} & \multicolumn{3}{c}{Mean speed (m/s)} & \multicolumn{3}{c}{Loss and paired difference (s)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+(m/s)& P1 & P2 & Rule & P1 & P2 & Rule & P2 & Rule & P2 minus rule\\
+\midrule
+12 & @@h12P1@@ & @@h12P2@@ & @@h12lookahead@@ & @@h12P1speed@@ & @@h12P2speed@@ & @@h12lookaheadspeed@@ & @@h12P2loss@@ & @@h12lookaheadloss@@ & @@h12lookaheadlossdC@@\\
+14 & @@h14P1@@ & @@h14P2@@ & @@h14lookahead@@ & @@h14P1speed@@ & @@h14P2speed@@ & @@h14lookaheadspeed@@ & @@h14P2loss@@ & @@h14lookaheadloss@@ & @@h14lookaheadlossdC@@\\
+16 & @@h16P1@@ & @@h16P2@@ & @@h16lookahead@@ & @@h16P1speed@@ & @@h16P2speed@@ & @@h16lookaheadspeed@@ & @@h16P2loss@@ & @@h16lookaheadloss@@ & @@h16lookaheadlossdC@@\\
+\bottomrule
+\end{tabular*}\par}
