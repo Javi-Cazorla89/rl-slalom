@@ -10,10 +10,11 @@ conda activate rl-cw
 date
 pmset -g batt
 echo
+python sign_queue.py status
 python overnight.py status
 python follow_queue.py status
 echo
-for stage in hopper pilots overnight follow_queue; do
+for stage in hopper pilots overnight follow_queue sign_queue; do
     if [[ -f "work/$stage.log" ]]; then
         echo "Latest $stage output"
         tail -n 3 "work/$stage.log"

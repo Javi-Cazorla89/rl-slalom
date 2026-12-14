@@ -1,0 +1,21 @@
+{
+  "study": "TD3 turn direction and gate geometry",
+  "date": "2026-12-14",
+  "scope": "New training cohort and layouts after inspecting TD3 training seeds 30 to 39. No results pooled across cohorts.",
+  "seeds": [200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219],
+  "views": ["P1", "Pbit", "P2"],
+  "description": "P1 sees the current gate. Pbit adds only the sign of the following lateral displacement. P2 also sees lateral and downhill displacement and width. Both critics and actor use the same 18 slots.",
+  "training": "Train from scratch on standard courses for each view and seed. Identical hyperparameters as the previous TD3 study, one stream per seed, final model only, no tuning or early stopping.",
+  "steps": 1024000,
+  "bank": "rhythm",
+  "first_layout": 750000,
+  "layouts": 400,
+  "selection": "Every consecutive layout, without feasibility filtering. Entry 14 m/s, grip 13 m/s^2. No final evaluation until all training records and model hashes are verified.",
+  "brakes": [0, 12, 16],
+  "brake_units": "Zero denotes the learned command. For 12 and 16 use the same downhill speed feedback function as pursuit, in m/s. Hold steering network weights fixed.",
+  "rules": ["pursuit", "lookahead"],
+  "primary": "P2 minus Pbit completion in percentage points at 16 m/s. Predict a positive difference. A crossed 95% interval wholly above zero supports that prediction. Wholly below zero favours sign alone. Otherwise unresolved. No equivalence inference.",
+  "analysis": "Pair within layout and training seed. Average layouts then weight seeds equally. Resample paired training triples and paired course indices independently with replacement. 10000 percentile replicates, RNG seed 0. Show training-only intervals and all primary seed differences.",
+  "secondary": "Report Pbit minus P1 and P2 minus P1, all three contrasts under both other brake conditions, and change in the P2 minus P1 difference from 12 to 16. Include reference completion at both targets, achieved speed and mean loss with failures at 60 and 30 s. Descriptive pointwise intervals.",
+  "integrity": "Retain every attempted run. Retry technical interruptions with a new filename and identical settings only. Do not select or impute training seeds. Require every matched triple."
+}

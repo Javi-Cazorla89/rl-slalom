@@ -12,7 +12,7 @@ def start(script):
     work = root / "work"
     work.mkdir(exist_ok=True)
     label = "local.slalom." + script
-    if script == "follow_queue":
+    if script in ("follow_queue", "sign_queue"):
         label += "." + str(time.time_ns())
     config = dict(Label=label, WorkingDirectory=str(root), RunAtLoad=True, KeepAlive=False,
                   StandardOutPath=str(work / (script + ".log")), StandardErrorPath=str(work / (script + ".err")),
@@ -25,6 +25,6 @@ def start(script):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in (["pilots"], ["overnight"], ["jobs"], ["follow_queue"]):
-        sys.exit("Usage: python background.py {pilots,overnight,jobs,follow_queue}")
+    if sys.argv[1:] not in (["pilots"], ["overnight"], ["jobs"], ["follow_queue"], ["sign_queue"]):
+        sys.exit("Usage: python background.py {pilots,overnight,jobs,follow_queue,sign_queue}")
     start(sys.argv[1])
