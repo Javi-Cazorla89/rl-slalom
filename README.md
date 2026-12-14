@@ -124,3 +124,57 @@ The cue reliability curve is an expectation for one possibly wrong direction cue
   Matched two-gate probes isolate sensitivity to a changed future. They are shorter than training courses.
 - The development runs help assess learnability. Keep them separate from the final comparisons and report uncertainty
   across training seeds. Repeated courses for a single policy are correlated.
+
+## Five follow-up experiments
+
+The [follow-up design](FOLLOWUP.md) uses new training seeds and evaluation layouts. It covers spacing,
+adaptive speed control, direction versus geometry, grip information and a geometry-aware reference.
+The original queue and the follow-up are separate. The Mac status shortcut shows both.
+
+```sh
+conda activate rl-cw
+python follow_queue.py status
+tail -n 5 work/follow_queue.log
+```
+
+For a clean run or to resume a stopped queue on macOS, use `caffeinate -i python -u follow_queue.py run`
+in the project directory. Alternatively use `python background.py follow_queue` to submit a one-off
+background run in the current Mac login session. Start only one. On Linux use
+`python -u follow_queue.py run`. The queue checks its own lock and uses one worker during the original
+two-worker study, then two workers. Do not edit the study scripts during training. A completed training
+record must match both its model and the study code to resume. Each model starts from its original seed
+after a technical interruption, keeping the partial attempt. The first base1 run on seed 100 was stopped
+because the vector environments lacked an episode monitor. Its retry uses the same PPO settings.
+
+Every 51,200 training steps, the follow-up CSV records the mean undiscounted return (`mean_ep_reward`)
+and mean number of control steps (`mean_ep_length`) over the latest 100 completed episodes across all
+eight environments. The reset counts are cumulative. Use the final policy on held-out courses to assess
+completion.
+
+| Stage | What the counter includes |
+| --- | --- |
+| train | 12 training conditions on 20 seeds, 240 policies |
+| dev | 40 policy evaluations and one fixed-rule evaluation, followed by one shared selection |
+| test | 240 policy evaluations and one fixed-rule evaluation, including swaps and paired probes |
+
+The study chooses settings by development loss and saves them in the selection CSV and configuration
+before testing. Report generation runs automatically after all evaluations. For a results-only rebuild,
+run `python follow_report.py` from the directory with source files, configurations and raw records.
+It checks the selection inputs, expected layout IDs, study checksums and paired records.
+Successful completion prints `Follow-up complete` to the queue log.
+
+| Where to look | Contents |
+| --- | --- |
+| `tables/follow_main.md` | Five headline contrasts, including the primary spacing effect |
+| `tables/follow_scores.md`, `tables/follow_behaviour.md` | Completion, losses, gate progress and actions |
+| `tables/follow_pairs.md`, `tables/follow_joint.md`, `tables/follow_seeds.csv` | Paired effects, joint-finish denominators and training-seed differences |
+| `tables/follow_probes.md`, `tables/follow_probe_pairs.md` | Matched same-direction approaches and short-gap effects |
+| `tables/follow_selection.md` | All development candidates and selected parameters |
+| `figures/follow_spacing_grip.png`, `figures/follow_pacing.png` | Spacing and grip effects, and loss by controller |
+
+A controller ending in True uses actual grip for steering. The corresponding unmarked hand rule assumes
+nominal grip. The named mix2 and pace2 rows always contain the original network outputs. Direct and
+adaptive rows use the development-selected offsets. Base14 and mix14 use a common fixed brake.
+Bands and vertical intervals in the spacing and grip plots resample training seeds. In the pacing plot
+small points represent training seeds and diamonds represent means. Each fixed rule contributes one
+deterministic run per layout. Check failure reasons and results on reduced grip before generalising.

@@ -75,7 +75,8 @@ class FollowSlalom(Slalom):
 def agent_for(arm, seed):
     from stable_baselines3 import PPO
     from stable_baselines3.common.vec_env import DummyVecEnv
-    env = DummyVecEnv([lambda j=j: FollowSlalom(arm, WORKERS * seed + j) for j in range(WORKERS)])
+    from stable_baselines3.common.monitor import Monitor
+    env = DummyVecEnv([lambda j=j: Monitor(FollowSlalom(arm, WORKERS * seed + j)) for j in range(WORKERS)])
     return PPO("MlpPolicy", env, seed=seed, device="cpu", n_steps=256, batch_size=64, n_epochs=10,
                learning_rate=0.0003, gamma=0.99, gae_lambda=0.95, clip_range=0.2,
                policy_kwargs=dict(net_arch=[64, 64], log_std_init=-0.7))
@@ -97,7 +98,7 @@ def train(arm, seed, check=False):
     total = 2048 if check else BUDGET
     every = min(total, EVERY)
     s = dict(name=name, folder=".", status="interrupted", experiment=stage, regime=arm, design=design(arm),
-             inputs=19, steps=total, record_every=every, threads=1, initial_speed=14., dt=DT, substeps=SUBSTEPS,
+             inputs=19, steps=total, record_every=every, monitor_window=100, threads=1, initial_speed=14., dt=DT, substeps=SUBSTEPS,
              gravity=GRAVITY, slide=SLIDE, drag=DRAG, grip=GRIP, radius=RADIUS, brake=BRAKE,
              gates=GATES, edge=EDGE, limit=LIMIT, random_range=[9.5, GRIP], mixing_probability=.5,
              streams=list(range(WORKERS * seed, WORKERS * (seed + 1))), checksums=hashes(),
@@ -117,7 +118,9 @@ def train(arm, seed, check=False):
                 counts = env.get_attr("episode")
                 short = env.get_attr("short_count")
                 recent = list(agent.ep_info_buffer)
-                stats = [float(np.mean([row[key] for row in recent])) if recent else "" for key in ("r", "l")]
+                if not recent:
+                    raise RuntimeError("Missing monitor episode summaries")
+                stats = [float(np.mean([row[key] for row in recent])) for key in ("r", "l")]
                 w.writerow([agent.num_timesteps, elapsed, sum(counts), sum(short), *stats])
                 f.flush()
                 print(f"{name} {agent.num_timesteps}/{total} {elapsed}s", flush=True)

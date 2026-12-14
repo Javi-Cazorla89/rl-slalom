@@ -71,9 +71,14 @@ def test_follow_study(tmp_path, monkeypatch):
         s = ski.config(name)
         assert s["steps_done"] == 2048 and min(s["episodes_by_stream"]) > 0
         assert s["threads"] == 1
+        row = np.genfromtxt(ski.RAW / (name + ".csv"), names=True, delimiter=",")
+        assert np.isfinite(row["mean_ep_reward"]) and 0 < row["mean_ep_length"] <= ski.LIMIT
         if arm == "pace2":
             from stable_baselines3 import PPO
             model = PPO.load(ski.MODELS / (name + ".zip"), device="cpu")
+            assert model.ep_info_buffer.maxlen == s["monitor_window"]
+            for col, key in [("mean_ep_reward", "r"), ("mean_ep_length", "l")]:
+                assert row[col] == pytest.approx(np.mean([ep[key] for ep in model.ep_info_buffer]))
             env = ski.FollowSlalom(arm)
             obs, _ = env.reset(seed=44, options=ev.options("rhythm", 44))
             action = model.predict(obs, deterministic=True)[0]

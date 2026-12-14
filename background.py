@@ -12,6 +12,8 @@ def start(script):
     work = root / "work"
     work.mkdir(exist_ok=True)
     label = "local.slalom." + script
+    if script == "follow_queue":
+        label += "." + str(time.time_ns())
     config = dict(Label=label, WorkingDirectory=str(root), RunAtLoad=True, KeepAlive=False,
                   StandardOutPath=str(work / (script + ".log")), StandardErrorPath=str(work / (script + ".err")),
                   EnvironmentVariables={"RL_HARDWARE": os.environ.get("RL_HARDWARE", "Apple M4, 10 cores, 16 GiB, MacBook Air")},
