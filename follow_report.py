@@ -82,6 +82,34 @@ def mean(x):
     return f"{np.nanmean(x):.3f}" if np.isfinite(x).any() else "—"
 
 
+def training_summary(check=False):
+    """Compare exposure under equal interaction budgets, using the final complete attempt only."""
+    import json
+    prefix = "tiny" if check else "follow"
+    rows = []
+    for arm in ev.ARMS:
+        seconds, resets, short = [], [], []
+        for i in ev.SEEDS:
+            name = completed(f"{prefix}_{arm}_seed{i}")
+            cfg = json.loads(Path("configs", name + ".json").read_text())
+            settings = cfg["settings"]
+            log = pd.read_csv(RAW / (name + ".csv"))
+            steps = settings["steps_done"]
+            every = settings["record_every"]
+            np.testing.assert_array_equal(log.step, np.arange(every, steps + 1, every))
+            if not np.isfinite(log.to_numpy(dtype=float)).all():
+                raise ValueError(f"{name}: missing training measurements")
+            assert log.resets.iloc[-1] == sum(settings["episodes_by_stream"])
+            assert log.short_resets.iloc[-1] == sum(settings["short_by_stream"])
+            seconds.append(cfg["seconds"])
+            resets.append(log.resets.iloc[-1])
+            short.append(log.short_resets.iloc[-1])
+        rows.append([arm, str(len(resets)), str(steps), mean(np.asarray(seconds)), f"{sum(seconds)/3600:.3f}",
+                     f"{np.mean(resets):.1f}", f"{100 * sum(short)/sum(resets):.2f}"])
+    write_table("follow_compute", ["Arm", "Seeds", "Steps per run", "Seconds per run", "Worker hours",
+                "Mean starts", "Short (%)"], rows, "Completed training only. Starts include the current episode in each stream. Worker hours sum elapsed times across runs.")
+
+
 def figures(panels):
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.2))
@@ -194,11 +222,14 @@ def probes(panels):
             a, b = [panels[v, f"pair{entry}_{gap}"] for gap in (12, 23)]
             for gap, d in ((12, a), (23, b)):
                 rows.append([v, str(entry), str(gap), mean(d["impulse"]), mean(d["heading"]), mean(d["exit_speed"]),
-                             mean(100*d["second"]), mean(100*d["finish"])])
+                             str(np.isfinite(d["exit_speed"]).sum()), mean(100*d["second"]), mean(100*d["finish"])])
             for col in ("impulse", "exit_speed", "heading", "second", "finish"):
                 delta = a[col] - b[col]
                 if v.endswith(("Bit", "1")) and col in ("impulse", "exit_speed", "heading"):
-                    np.testing.assert_array_equal(delta, 0)
+                    np.testing.assert_array_equal(a[col], b[col])
+                if col == "exit_speed" and not np.isfinite(delta).all():
+                    contrasts.append([v, str(entry), "exit speed", "undefined", "", ""])
+                    continue
                 if col in ("finish", "second"):
                     delta *= 100
                 if col == "heading":
@@ -211,8 +242,8 @@ def probes(panels):
                     return panels[group + v, f"pair{entry}_12"][col] - panels[group + v, f"pair{entry}_23"][col]
                 x = (change("2") - change("Bit")) * (1 if col == "impulse" else 100)
                 contrasts.append([group + "2 minus Bit", str(entry), col, *paired(x)])
-    write_table("follow_probes", ["Arm", "Entry", "Gap", "Impulse", "Heading", "Exit", "Two gates (%)", "Finish (%)"],
-                rows, "Impulse through 0.9 s in m/s. Heading in degrees. Exit is speed after the first crossing action.")
+    write_table("follow_probes", ["Arm", "Entry", "Gap", "Impulse", "Heading", "Exit", "Exit n", "Two gates (%)", "Finish (%)"],
+                rows, "Impulse through 0.9 s in m/s. Heading in degrees. Exit is speed after the first crossing action where observed. Paired exit estimates require all crossings.")
     write_table("follow_probe_pairs", ["Arm", "Entry", "Metric", "Difference", "Seed interval", "Crossed interval"],
                 contrasts, "Short minus long gap. Heading uses absolute differences. Completion in percentage points. Paired 95% intervals.")
     return contrasts
@@ -220,6 +251,7 @@ def probes(panels):
 
 def report(check=False):
     panels, lock = read(check)
+    training_summary(check)
     performance(panels)
     rows = comparisons(panels)
     pairs = probes(panels)

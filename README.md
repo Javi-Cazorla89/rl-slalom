@@ -178,3 +178,10 @@ adaptive rows use the development-selected offsets. Base14 and mix14 use a commo
 Bands and vertical intervals in the spacing and grip plots resample training seeds. In the pacing plot
 small points represent training seeds and diamonds represent means. Each fixed rule contributes one
 deterministic run per layout. Check failure reasons and results on reduced grip before generalising.
+
+The `follow_compute` table sums completed training time across workers and reports exposure by arm.
+To inspect the original PPO and TD3 studies side by side once both are complete, run
+`python preview_check.py`. This checks the matched test records, model identifiers and configurations,
+then creates `tables/preview_check.md`, `tables/preview_behaviour.md`, `tables/preview_seeds.md` and
+`figures/preview_check.png` with a PDF copy. Each line in a panel connects the one- and two-gate
+policies for one training seed. The two algorithms use different seed sets.
