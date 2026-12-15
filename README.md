@@ -40,7 +40,7 @@ Running the entire test suite includes those training steps. Floating point libr
 systems. The exact comparison will flag these too. Inspect `estimates.csv` for unrounded values, and
 `values.json` for the quantities used in the text. Do not use Python's optimisation flag, which disables assertions.
 
-The figures are editable TikZ. To view the figures and tables together, use XeLaTeX with Times New
+The figures and tables are exactly the TeX fragments used in the report. The plots use editable TikZ. To view the figures and tables together, use XeLaTeX with Times New
 Roman, fontspec, geometry, booktabs, xcolor and TikZ. LaTeX is optional for checking numbers.
 
 ```sh
@@ -98,6 +98,7 @@ python sign_report.py
 The report command requires the complete fresh cohort and refuses missing records. The initial tag
 `slalom-v1` covered the earlier comparisons. The tag `slalom-v2` added the fresh runs and primary analysis.
 The tag `slalom-v3` added the combined reproducibility check. Use `slalom-v4` for the frozen-policy extension.
+The v5.1 release added first-turn replay. The v6 release adds two evaluation-only comparisons and checks the earlier cue breakdowns.
 The report rebuilds `tables/sign_primary.md`, `sign_pairs.md`, `sign_scores.md`, `sign_seeds.md` and LaTeX copies
 as well as `sign_values.json` and `sign_by_seed.csv`. The primary output uses percentage points. Speed averages
 downhill velocity at decision times within a start, then weights starts equally. Loss counts failures as 60 seconds
@@ -216,6 +217,8 @@ All 20 Pbit and P1 policies are reused. The full courses have ten gates even whe
   gates 2–10 by 7 m preserves the entire first approach for each cue. The primary endpoint is the
   difference in true-minus-reversed pass rates between the short and long versions at 16 m/s.
   `recovery_report.py` verifies first-exit states, negative controls and all paired outcomes.
+  For the short gap, true minus P1 and P1 minus reversed are descriptive contrasts between different
+  trained policies. The 38.34 point recovery estimate compares cues and gaps within a policy.
 * The grid has 96 triples of aim offset, position gain and exit-velocity gain. The rule requests
   lateral acceleration `kp * e / t^2 - kv * (w - u) / t` with projected aim error `e`, estimated time
   `t` (at least 0.35 s), desired exit velocity `w` and current lateral velocity `u`. The brake is fixed.
@@ -223,8 +226,12 @@ All 20 Pbit and P1 policies are reused. The full courses have ten gates even whe
   order. The selected triple (0.2, 5, 0) keeps the aim offset. Its 98.25% completion on 850000–850399
   exceeds the original rule's 30.25% and Pbit's 90.76%. The intervals condition on this choice.
 * `recovery_seeds.csv`, `recovery.json`, `grid.csv` and `gate_checks.json` give per-seed effects,
-  aggregate contrasts, validation results and retrospective checks. The fixed rule is evaluated
+  aggregate contrasts and individual benchmark scores, validation results and retrospective checks. The fixed rule is evaluated
   once per course. Paired comparisons with a policy resample courses and training seeds independently.
+  The paired test used 51.81 worker-seconds and the grid and benchmark 22.95 on the same laptop.
+  The selected rule uses lateral magnitude and validation on rhythm courses. The learned policy sees
+  only direction beyond the current gate and trained on standard courses. The ranking is conditional
+  on this deployment setting.
 
 ## Full reruns
 

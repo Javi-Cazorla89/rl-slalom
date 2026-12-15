@@ -28,7 +28,7 @@ def read(stage, view, seed):
         assert s["policy"] == config(s["model"])["settings"]
     if "path_sha256" in s:
         assert s["path_sha256"] == digest(RAW/(name+"_path.csv"))
-    d = pd.read_csv(path, float_precision="round_trip")
+    d = pd.read_csv(path)
     ids = layouts(stage)
     if stage == "recovery":
         keys = ["layout","pace","extra","reverse"]
@@ -78,6 +78,7 @@ def table(name, header, rows):
 
 def recovery():
     results, rows, effects = {}, [], []
+    controls = {}
     gates = np.asarray([course(j,PLAN["bank"]) for j in layouts("recovery")])
     sign = np.sign(gates[:,1,0]-gates[:,0,0])
     for view in VIEWS:
@@ -108,7 +109,11 @@ def recovery():
             rows.append([view,str(p),*[f"{k.mean():.2f}" for k in cells],show(results[key]["contrast"])])
             for i,seed in enumerate(SEEDS):
                 effects.append([view,p,seed,*[k[i].mean() for k in cells],x[i].mean()])
-            if view=="Pbit":
+            if view=="P1":
+                controls[p] = a
+            else:
+                results[key]["true_minus_P1_short"] = interval(a-controls[p])
+                results[key]["P1_minus_false_short"] = interval(controls[p]-b)
                 if p==12:
                     slow = x
                 else:
@@ -139,6 +144,9 @@ def benchmark():
         values.append(x)
     for i,j,name in [(2,1,"policy_rule"),(1,0,"selected_original")]:
         totals[name] = [interval(a-b) for a,b in zip(values[i],values[j])]
+    rates = values[2][0].mean(1)
+    totals["Pbit_by_seed"] = dict(zip(map(str,SEEDS),rates.tolist()))
+    totals["rule_wins"] = int((rates < totals["Selected"][0]).sum())
     rows.append(["Pbit minus selected", *map(show,totals["policy_rule"])])
     table("benchmark",r"Steering & Finish (\%) & Downhill (m/s) & Loss, 30 s & Loss, 60 s", rows)
     return totals

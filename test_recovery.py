@@ -49,3 +49,22 @@ def test_original_steering():
 def test_ties():
     rows = [[0,k,int(k<3),"",10,10. if k else 11.] for k in range(len(GRID))]
     assert select(rows) == 1
+
+
+def test_first_flip_expires():
+    env = Slalom("Pbit")
+    gates = course(120,"rhythm")
+    obs, _ = env.reset(seed=120,options=dict(gates=gates,flip=True))
+    assert obs[11] == -np.sign(gates[1][0]-gates[0][0])
+    env.i = 1
+    assert env.observe()[11] == np.sign(gates[2][0]-gates[1][0])
+
+
+def test_pair_contrast():
+    from recovery_report import matrix, interval
+    import pandas as pd
+    d = pd.DataFrame(dict(seed=[2,1,1,2],layout=[7,8,7,8],passed=[1,1,2,2]))
+    x = matrix(d,"passed")
+    assert x.tolist() == [[2.,1.],[1.,2.]]
+    assert interval(x-x) == [0.,0.,0.]
+    assert interval(x-np.zeros_like(x)) == [1.5,1.,2.]
