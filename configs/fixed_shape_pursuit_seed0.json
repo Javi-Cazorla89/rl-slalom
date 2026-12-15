@@ -1,0 +1,87 @@
+{
+  "method": "pursuit",
+  "seed": 0,
+  "settings": {
+    "name": "fixed_shape_pursuit_seed0",
+    "folder": ".",
+    "experiment": "shape",
+    "regime": "pursuit",
+    "steps": 0,
+    "model": null,
+    "threads": 1,
+    "policy": null,
+    "test_schedule": {
+      "date": "2026-12-15",
+      "scope": "Exploratory follow-up after the direction results. Keep the original primary contrast, all final actors and all layouts.",
+      "models": "sign, trained once, seeds 200 to 219, no updates or checkpoint selection",
+      "first": 760000,
+      "count": 240,
+      "bank": "rhythm",
+      "targets": [
+        12,
+        16
+      ],
+      "reliability": [
+        0,
+        25,
+        50,
+        75,
+        90,
+        100
+      ],
+      "errors": "One common independent uniform draw per layout and each of nine turns. Correct when U < reliability / 100, held for every approach. Compare against P1 and truthful Pbit at each target. Focus on 90% versus perfect and its change with target. No interpolation between tested values.",
+      "noise_offset": 10000000,
+      "geometry": "Preserve first gate and turn directions. Change the spread about the generator midpoint in only one dimension at a time. Compare high minus low in the P2 minus Pbit gap. Retain the centre and preview rules as feasibility references.",
+      "axes": [
+        "lateral",
+        "gap",
+        "width"
+      ],
+      "scales": [
+        0.5,
+        1.5
+      ],
+      "decoy": "At ordinary and high spread, change only the named preview feature in P2 to an independent draw from the same generator and scale. Preserve the true sign and true current gate. Contrast truthful minus decoy in matched starts.",
+      "donor_offset": 20000,
+      "standard_offset": 10000,
+      "value": "Native brakes on unseen standard and rhythm layouts. Compare entry online Q1 and Q2 with deterministic discounted return, log steering and brake saturation at 0.99. No training history inferred.",
+      "inference": "Pointwise descriptive intervals. Crossed bootstrap of matched triples and layouts with their error patterns, 10000 draws and RNG seed 0. Each fixed rule contributes one outcome per layout per setting."
+    },
+    "checksums": {
+      "sign_design.json": "8b0c089c12be7c7600ff7f1f7abf9ded7d053e04980f675ad55386bb9ebc9477",
+      "sign_td3.py": "b19a9f45afeaed8c733cbe768869fc77e287d8d7ccceac1e051efc239babb072",
+      "sign_eval.py": "31bc4bddf884f1e41d1645b5506e12bdad12065c23ae95e60d361df53ea8b9c4",
+      "slalom.py": "06588967b5bbfcd3a0f96aafc6846ee2a73a0bc4ab3acc094f9bdc613ad57628",
+      "ski.py": "43a50d752e3a3a9b85799d9b927bf14ee8191c2fec2b59fe0f6331a85b28caf4",
+      "training.py": "3c1ed567319753645a0bfbace3f334e8f368caddbb3c9956293dc1d0305e0dee",
+      "evaluate.py": "ee5ec96af3515def8f11315660d2638d0b7fcf39a7a55542c29e1cf7277da69f",
+      "frozen_design.json": "74ee4ea980f520b6daf18cd5e5c7b00a0b807521e7b381a75935032d8449815f",
+      "frozen.py": "75a545386beef310765c131811509973bfef835c5f122716d4271cb1023992b3"
+    },
+    "status": "complete",
+    "deterministic": true,
+    "speed": 14,
+    "grip": 13,
+    "learning": false,
+    "raw_sha256": "edde0df80176414e8577e504d3549f090c7dc572a677259895bd0085f848bcfc"
+  },
+  "seconds": 3.633,
+  "source": "fixed",
+  "versions": {
+    "python": "3.11.18",
+    "torch": "2.15.0",
+    "gymnasium": "1.2.3",
+    "numpy": "2.4.6",
+    "processor": "arm",
+    "system": "Darwin",
+    "stable_baselines3": "2.9.2",
+    "mujoco": "3.17.0",
+    "scipy": "1.17.1",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "machine": "arm64",
+    "macOS": "26.6.2",
+    "hardware": "arm64"
+  },
+  "date": "2026-12-15 11:05"
+}

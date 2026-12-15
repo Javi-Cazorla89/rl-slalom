@@ -1,0 +1,11 @@
+{
+  "records": 162,
+  "seconds": 560.95,
+  "starts": 342720,
+  "per_stage": {
+    "shape": 208320,
+    "decoy": 57600,
+    "noise": 48000,
+    "value": 28800
+  }
+}

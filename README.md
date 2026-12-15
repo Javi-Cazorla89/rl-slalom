@@ -1,4 +1,4 @@
-# How much of the next gate does TD3 need to see?
+# Is one bit enough? Gate preview and speed in TD3 slalom
 
 A synthetic slalom course has ten finite openings. A controller chooses continuous steering and braking. The
 question is whether a policy can prepare the next turn from its direction alone, and whether the answer changes
@@ -24,15 +24,17 @@ In an existing environment just activate it. Run the following from the reposito
 
 ```sh
 python reproduce.py
-python -m pytest -q
+python -m pytest -q --deselect=test_pipeline.py::test_study \
+  --deselect=test_sign.py::test_complete_study --deselect=test_follow.py::test_follow_study
 ```
 
 The first command verifies the [input hashes](replication/inputs.sha256), then checks the 60 fresh
-training logs and 62 evaluation files against their configurations. It writes to `work/rebuilt/`. It recalculates
+training logs, 62 direction evaluations and 162 subsequent evaluation files against their configurations. It writes to `work/rebuilt/`. It recalculates
 the point estimates, uncertainty intervals,
-seven tables and seven vector figures. It compares all 21 output files byte for byte with the
+eleven tables and nine vector figures. It compares all 31 output files byte for byte with the
 [reference outputs](replication/outputs). There is no network, training, model download or external dataset in
-this step. Allow around a minute. Floating point libraries can produce small last-digit differences on other
+this step. Allow a few minutes. The second command skips the three integration tests that train small policies.
+Running the entire test suite includes those training steps. Floating point libraries can produce small last-digit differences on other
 systems. The exact comparison will flag these too. Inspect `estimates.csv` for unrounded values, and
 `values.json` for the quantities used in the text. Do not use Python's optimisation flag, which disables assertions.
 
@@ -45,7 +47,7 @@ xelatex figures.tex
 cd ../..
 ```
 
-Tectonic can also compile `figures.tex`. The three-page output includes reading notes for the fresh cohort.
+Tectonic can also compile `figures.tex`. The five-page output includes reading notes for the direction cohort and frozen evaluations.
 
 | Item | Run records and calculation |
 | --- | --- |
@@ -56,7 +58,10 @@ Tectonic can also compile `figures.tex`. The three-page output includes reading 
 | Table 3 | Matched layouts in `replication/diagnostic/` with and without six longer gaps |
 | Figures 4–5 and Table 4 | New layouts in `replication/holdout/`, same frozen policies and common brake law |
 | Figure 6 and Tables 5–7 | Fresh study records in the root results and configs folders, checked by `sign_checks.py` |
-| Figure 7 | First paired approach to the three recorded continuations, seed 30 |
+| Figure 7 and Table 8 | Change with target on the original 400 layouts and reliability sweep on 240 additional layouts |
+| Tables 9–10 | Matched changes in physical spread and individual preview cues on those 240 layouts |
+| Figure 8 and Table 11 | Online critic estimates at entry, realised returns and action limits on 240 layouts per bank |
+| Figure 9 | First paired approach to the three recorded continuations, seed 30 |
 | Numerical checks | `validation_seed0.csv`, reference integration at 10 and 5 ms |
 
 Each evidence folder pairs `configs/<name>.json` with `results/raw/<name>.csv`. The JSON records retain
@@ -84,7 +89,7 @@ python sign_report.py
 
 The report command requires the complete fresh cohort and refuses missing records. The initial tag
 `slalom-v1` covered the earlier comparisons. The tag `slalom-v2` added the fresh runs and primary analysis.
-Use `slalom-v3` for the combined reproducibility check, including the exploratory diagnostics below.
+The tag `slalom-v3` added the combined reproducibility check. Use `slalom-v4` for the frozen-policy extension.
 The report rebuilds `tables/sign_primary.md`, `sign_pairs.md`, `sign_scores.md`, `sign_seeds.md` and LaTeX copies
 as well as `sign_values.json` and `sign_by_seed.csv`. The primary output uses percentage points. Speed averages
 downhill velocity at decision times within a start, then weights starts equally. Loss counts failures as 60 seconds
@@ -112,6 +117,49 @@ The reproduction command writes these files under `work/rebuilt/`.
   comparisons use TD3 at 16 m/s minus the preview rule at 12 m/s on matched layouts. Negative loss
   differences favour TD3. The loss and loss30 suffixes denote 60 and 30 seconds per failure.
 
+## Testing saved policies
+
+The [follow-up](frozen_design.json) is exploratory. The questions were chosen after seeing the direction
+study. The design and evaluation code were committed in `4e51aca` before the new runs. No new training,
+model selection or exclusions enter these tests. The 342,720 descents used 560.95 worker-seconds in total.
+All 60 actors share the same 240 rhythm layouts (760000–760239). Each comparison links to the original
+model checksum. There are four sets of `fixed_*` records.
+
+| Experiment | Intervention | Descents |
+| --- | --- | ---: |
+| `noise` | Vary the probability of a correct turn sign for Pbit at targets 12 and 16 m/s. The perfect reference is the base case in `shape`. | 48,000 |
+| `shape` | All three views and both rules. Hold the first gate and signs fixed. Vary the spread of lateral magnitude, gap within class or half-width individually about the generator midpoint. | 208,320 |
+| `decoy` | Give P2 one false preview component from a donor course (780000–780239), retaining the true side. Current gate, physical course and feedback brake stay unchanged. | 57,600 |
+| `value` | Native commands on rhythm and on standard courses 770000–770239. Both online critics see the actual initial action. Discount the ensuing rewards by 0.99 per decision. | 28,800 |
+
+`python frozen_report.py` regenerates the new results under `work/rebuilt/` without loading weights.
+The [reference files](replication/outputs) have the same names. `fixed_seeds.csv` gives every actor or
+rule mean and the terminal counts. `fixed_means.csv` averages seeds equally. Target zero means learned
+braking. Speed is in m/s, brake is a fraction, completion and saturation are percentages. Saturation is the
+share of decisions with absolute command at least 0.99, averaged across starts. `error` is first online
+critic minus realised discounted return, `error2` uses the second. MAE averages absolute errors.
+`fixed_totals.json` counts the runs and starts. `fixed_contrasts.csv` contains the following paired estimates.
+
+* `pace` uses the original 400 layouts, taking the named completion difference at 16 minus that at 12.
+  P2 versus P1 was a specified secondary comparison. Decomposing that change came later.
+* `gain` subtracts P1 from Pbit. `loss` here measures the drop in completion from a perfect sign,
+  in percentage points. `loss_change` compares the 90% drop at 16 with the drop at 12.
+  Each of the nine turns has a common uniform draw, held fixed through the approach. The crossed
+  bootstrap samples layouts with their error patterns. `scheduled` is a further exploratory split by
+  the number of incorrect cues assigned at 90%, counting turns even if the actor fails earlier.
+* `spread` takes the P2 minus Pbit gap at high spread less the gap at low spread. `high` gives the
+  high-spread gap itself. Lateral steps and gaps accumulate from the preceding altered gate.
+  `decoy` subtracts P2 with a replacement from P2 with truthful preview on the same physical course.
+  `truth_change` takes this contrast at high spread less the same contrast at base spread.
+* `q1` measures average signed prediction error in reward units. Its sign counts describe errors,
+  not policy wins. Means in the other rows are in percentage points. The intervals are pointwise,
+  with the same resampling scheme as in the direction study. A fixed rule has no training replicates.
+
+The entry check measures one realised trajectory per start. Partial observations hide future turns.
+Error includes this variability and any change of course distribution. The final networks cannot
+establish when a training failure arose. Cue replacement tests use of an input after training.
+They do not estimate the effect of deleting it during training.
+
 ## Full reruns
 
 Use a fresh checkout. Run one stage at a time. The commands below isolate new work under `work/retrain/`
@@ -123,6 +171,7 @@ python retrain.py hopper
 python retrain.py slalom
 python retrain.py summarise
 python retrain.py direction
+python retrain.py frozen
 ```
 
 * Hopper uses TD3 and DDPG, seeds 0–4, 300,000 steps per run, deterministic tests every 5,000 steps on
@@ -140,7 +189,11 @@ python retrain.py direction
   The 60 fresh actors required 22.49 worker-hours and the 62 evaluations took 183.35 worker-seconds.
   Allow an overnight run. Concurrent worker times overlap.
 
-Use `python retrain.py direction` for fresh training from the release. A separate working directory
+Use `python retrain.py direction` for fresh training from the release. Then `python retrain.py frozen`
+scores those new weights in the isolated folder, taking several minutes on the reference laptop. It also
+regenerates the post-study outputs there. The preparation step refuses to replace different source files
+left by an older release. Start in a clean extraction of this release if that check fails.
+A separate working directory
 with an interrupted root queue and its models can resume with `python sign_queue.py run`.
 On macOS, `python background.py sign_queue` starts the same
 queue as a one-off user job with idle-sleep prevention. Choose one launch route. Keep the lid open and the

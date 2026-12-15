@@ -49,3 +49,27 @@ def test_identity_cue():
         for change in [(11,sign)]+[replacement(gates,gates,a) for a in AXES]:
             if v == "P2" or change[0] == 11:
                 assert altered(env,actor,760000,gates,16,change) == expected
+
+
+def test_corrupt_rows():
+    from frozen_report import load, check_rows
+    from frozen import FIELDS, EXTRA
+    d = load("value","P1",200)[FIELDS + EXTRA].copy()
+    check_rows("value", d)
+    with pytest.raises(ValueError, match="Unmatched"):
+        check_rows("value", d.iloc[::-1])
+    with pytest.raises(ValueError, match="Invalid descent"):
+        check_rows("value", d.assign(q1=np.inf))
+    with pytest.raises(ValueError, match="saturation"):
+        check_rows("value", d.assign(steer_limit=d.steps+1))
+
+
+def test_matched_matrix():
+    import pandas as pd
+    from frozen_report import matrix
+    d = pd.DataFrame(dict(seed=[2,2,1,1],layout=[3,4,4,3],completion=[100,0,100,0]))
+    assert np.array_equal(matrix(d,[3,4],[1,2]), [[0,100],[100,0]])
+    with pytest.raises(ValueError, match="Incomplete"):
+        matrix(d.iloc[1:],[3,4],[1,2])
+    with pytest.raises(ValueError):
+        matrix(pd.concat([d,d]),[3,4],[1,2])

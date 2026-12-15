@@ -29,7 +29,8 @@ def prepare():
                  "analysis.py", "training.py", "PROTOCOL.md"):
         copy(ROOT / name, SKI / name)
         copy(ROOT / name, RUN / name)
-    for name in ("sign_design.json","sign_queue.py","sign_eval.py","sign_td3.py","sign_report.py","jobs.py"):
+    for name in ("sign_design.json","sign_queue.py","sign_eval.py","sign_td3.py","sign_report.py","jobs.py",
+                 "sign_checks.py","frozen.py","frozen_report.py","frozen_design.json"):
         copy(ROOT / name, RUN / name)
     for name in ("hopper.py","training.py"):
         copy(ROOT / "replication/hopper" / name, HOPPER / name)
@@ -88,8 +89,8 @@ def slalom():
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in (["prepare"],["hopper"],["slalom"],["direction"],["summarise"]):
-        sys.exit("Usage: python retrain.py prepare | hopper | slalom | direction | summarise")
+    if sys.argv[1:] not in (["prepare"],["hopper"],["slalom"],["direction"],["summarise"],["frozen"]):
+        sys.exit("Usage: python retrain.py prepare | hopper | slalom | direction | summarise | frozen")
     prepare()
     if sys.argv[1]=="hopper":
         hopper()
@@ -97,6 +98,10 @@ if __name__=="__main__":
         slalom()
     elif sys.argv[1]=="direction":
         run(RUN,"sign_queue.py","run")
+    elif sys.argv[1]=="frozen":
+        for stage in ("value","noise","shape","decoy"):
+            run(RUN,"frozen.py",stage)
+        run(RUN,"frozen_report.py")
     elif sys.argv[1]=="summarise":
         run(REPLICATION,"estimates.py")
         run(REPLICATION,"charts.py")

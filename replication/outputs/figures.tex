@@ -2,14 +2,14 @@
 \usepackage[margin=16.5mm]{geometry}
 \usepackage{fontspec,xcolor,booktabs,tikz}
 \setmainfont{Times New Roman}
-\definecolor{ink}{HTML}{142E40}
-\definecolor{muted}{HTML}{465E6D}
-\definecolor{gridcol}{HTML}{C6D4D9}
+\definecolor{ink}{HTML}{151515}
+\definecolor{muted}{HTML}{383838}
+\definecolor{gridcol}{HTML}{D3D3D3}
 \definecolor{teal}{HTML}{006955}
 \definecolor{blueA}{HTML}{006FA9}
 \definecolor{orangeB}{HTML}{BA4A00}
-\newcommand{\pA}{\textbf{\textcolor{orangeB}{P1}}}
-\newcommand{\pB}{\textbf{\textcolor{blueA}{P2}}}
+\newcommand{\pA}{\textbf{P1}}
+\newcommand{\pB}{\textbf{P2}}
 \newcommand{\tstyle}{\fontsize{9.5}{11.5}\selectfont\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{2.8pt}}
 \newcommand{\heading}[1]{\par\bigskip{\large\bfseries\color{ink}#1\par}\medskip}
 \setlength{\parindent}{0pt}
@@ -21,7 +21,7 @@
 \heading{4–5 \quad Completion and change in preview gain}
 \input{pace.tex}\hfill\input{interact.tex}
 \newpage
-\heading{7 \quad Alternative gate positions}
+\heading{9 \quad Alternative gate positions}
 \makebox[\linewidth][c]{\input{probes.tex}}
 \heading{Tables 1 and 3 \quad Settings and gap checks}
 \begin{minipage}[t]{.481\textwidth}\input{table1.tex}\end{minipage}\hfill
@@ -49,4 +49,45 @@ horizontal interval uses resampled layouts and training seeds from its own cohor
 \begin{minipage}[t]{.481\textwidth}\vspace{0pt}\input{table6.tex}\end{minipage}
 \heading{Table 7 \quad Achieved speed and failure costs on layouts 750000 to 750399}
 \input{table7.tex}
+
+\newpage
+\heading{7 \quad Separating the change with target speed from cue reliability}
+\makebox[\linewidth][c]{\input{reliability.tex}}
+\heading{Table 8 \quad Reliability of the turn signal}
+\input{table8.tex}
+
+\medskip
+Panel A uses the original 400 courses for seeds 200–219. Panel B and Table 8 use 240 additional layouts.
+Error loss subtracts completion with the altered cue from completion with the correct cue. The target
+is measured in m/s. All intervals for the new comparisons resample paired triples and matched layouts.
+Lines connecting the six probabilities guide the eye.
+\heading{Table 9 \quad Changing the spread of one physical dimension}
+\input{table9.tex}
+
+\medskip
+Completion in percent. L and H give half and one and a half times the original spread. Rule denotes the
+two-gate rule. The final column is the P2 minus Pbit contrast at H less the same contrast at L.
+\newpage
+\heading{Table 10 \quad Replacing a preview input on an unchanged course}
+\input{table10.tex}
+
+\medskip
+Base and High give completion under the replacement input. The gain subtracts this from completion
+with the correct input on the same physical layout. High increases spread in the named dimension only.
+The sign stays correct in every test.
+
+\heading{8 \quad Behaviour and critic estimates of the 20 final P2 actors}
+\makebox[\linewidth][c]{\input{critics.tex}}
+
+Each dot is an actor mean on 240 rhythm layouts with learned braking. Steering is at the limit for
+absolute commands of at least 0.99. The diagonal marks equality of predicted and realised returns.
+Labels identify the four seeds highlighted in Figure 6.
+
+\heading{Table 11 \quad Entry predictions and discounted returns with learned brakes}
+\input{table11.tex}
+
+\medskip
+Each bank has its own 240 layouts. MAE averages absolute first-critic errors. Disagreement averages
+the absolute difference between the two online critics. The last column subtracts realised return
+from the first critic's prediction before averaging.
 \end{document}

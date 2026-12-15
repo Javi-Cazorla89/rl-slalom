@@ -54,8 +54,11 @@ def rebuild():
         subprocess.run([sys.executable, script], cwd=RECORDS, check=True)
     tables()
     subprocess.run([sys.executable, "sign_checks.py"], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "frozen_report.py"], cwd=ROOT, check=True)
     names = [name+".tex" for name in ASSETS] + ["values.json", "estimates.csv", "holdout.csv", "diagnostic.csv"]
     names += ["comparison.tex", "table5.tex", "table6.tex", "table7.tex", "outcomes.csv", "sensitivity.json", "resets.csv"]
+    names += ["reliability.tex", "critics.tex", "table8.tex", "table9.tex", "table10.tex", "table11.tex",
+              "fixed_seeds.csv", "fixed_means.csv", "fixed_contrasts.csv", "fixed_totals.json"]
     for name in names:
         if (OUT / name).read_bytes() != (RECORDS / "outputs" / name).read_bytes():
             raise ValueError(f"Recalculated file differs from the reference output: {name}")
