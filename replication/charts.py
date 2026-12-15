@@ -5,13 +5,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0,str(Path("..").resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analysis import bootstrap_ci
 from slalom import course, probes
 
 OUT = Path("../work/rebuilt")
 RAW = Path("ski/results/raw")
-A = np.load(OUT/"charts.npz")
 
 
 def plot():
@@ -195,6 +194,7 @@ def probes_plot():
 
 
 if __name__=="__main__":
+    A = np.load(OUT/"charts.npz")
     hopper()
     seeds()
     race()

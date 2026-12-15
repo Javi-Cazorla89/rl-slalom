@@ -92,3 +92,13 @@ def test_complete_study(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "STARTS", range(925000,925005))
     with pytest.raises(ValueError, match="Unmatched"):
         report.read("Pbit",910)
+
+
+def test_paired_sensitivity():
+    from sign_checks import sensitivity
+    x = np.array([[0, -100], [100, 100], [100, -100], [0, -100]], dtype=float)
+    d = sensitivity(x)
+    assert (d["wins"], d["ties"], d["losses"]) == (1, 1, 2)
+    assert d["median"] == -25
+    leave = [np.delete(x, i, axis=0).mean() for i in range(len(x))]
+    assert (d["omit_min"], d["omit_max"]) == (min(leave), max(leave))

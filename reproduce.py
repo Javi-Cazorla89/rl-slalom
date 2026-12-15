@@ -53,7 +53,9 @@ def rebuild():
     for script in ("estimates.py", "charts.py"):
         subprocess.run([sys.executable, script], cwd=RECORDS, check=True)
     tables()
+    subprocess.run([sys.executable, "sign_checks.py"], cwd=ROOT, check=True)
     names = [name+".tex" for name in ASSETS] + ["values.json", "estimates.csv", "holdout.csv", "diagnostic.csv"]
+    names += ["comparison.tex", "table5.tex", "table6.tex", "table7.tex", "outcomes.csv", "sensitivity.json", "resets.csv"]
     for name in names:
         if (OUT / name).read_bytes() != (RECORDS / "outputs" / name).read_bytes():
             raise ValueError(f"Recalculated file differs from the reference output: {name}")

@@ -27,15 +27,16 @@ python reproduce.py
 python -m pytest -q
 ```
 
-The first command verifies [input hashes](replication/inputs.sha256), reads the original per-episode records
-and configurations and writes to `work/rebuilt/`. It recalculates the point estimates, uncertainty intervals,
-four tables and six vector figures. It compares all 14 output files byte for byte with the
+The first command verifies the [input hashes](replication/inputs.sha256), then checks the 60 fresh
+training logs and 62 evaluation files against their configurations. It writes to `work/rebuilt/`. It recalculates
+the point estimates, uncertainty intervals,
+seven tables and seven vector figures. It compares all 21 output files byte for byte with the
 [reference outputs](replication/outputs). There is no network, training, model download or external dataset in
 this step. Allow around a minute. Floating point libraries can produce small last-digit differences on other
 systems. The exact comparison will flag these too. Inspect `estimates.csv` for unrounded values, and
 `values.json` for the quantities used in the text. Do not use Python's optimisation flag, which disables assertions.
 
-The figures are editable TikZ. To view the six figures and four tables together, use XeLaTeX with Times New
+The figures are editable TikZ. To view the figures and tables together, use XeLaTeX with Times New
 Roman, fontspec, geometry, booktabs, xcolor and TikZ. LaTeX is optional for checking numbers.
 
 ```sh
@@ -44,7 +45,7 @@ xelatex figures.tex
 cd ../..
 ```
 
-Tectonic can also compile `figures.tex`. The two-page output contains only figures and tables.
+Tectonic can also compile `figures.tex`. The three-page output includes reading notes for the fresh cohort.
 
 | Item | Run records and calculation |
 | --- | --- |
@@ -54,7 +55,8 @@ Tectonic can also compile `figures.tex`. The two-page output contains only figur
 | Figure 3 and Table 2 | Original TD3 seeds 30–39 and fixed reference records in `replication/ski/` |
 | Table 3 | Matched layouts in `replication/diagnostic/` with and without six longer gaps |
 | Figures 4–5 and Table 4 | New layouts in `replication/holdout/`, same frozen policies and common brake law |
-| Figure 6 | First paired approach to the three recorded continuations, seed 30 |
+| Figure 6 and Tables 5–7 | Fresh study records in the root results and configs folders, checked by `sign_checks.py` |
+| Figure 7 | First paired approach to the three recorded continuations, seed 30 |
 | Numerical checks | `validation_seed0.csv`, reference integration at 10 and 5 ms |
 
 Each evidence folder pairs `configs/<name>.json` with `results/raw/<name>.csv`. The JSON records retain
@@ -80,13 +82,35 @@ python sign_queue.py status
 python sign_report.py
 ```
 
-The report command requires the complete fresh cohort and refuses missing records. The initial local tag
-`slalom-v1` contains the complete earlier evidence and fresh study code. It does not claim fresh outcomes.
-A snapshot with the new results includes the corresponding `configs/sign_*.json` and `results/raw/sign_*.csv`.
+The report command requires the complete fresh cohort and refuses missing records. The initial tag
+`slalom-v1` covered the earlier comparisons. The tag `slalom-v2` added the fresh runs and primary analysis.
+Use `slalom-v3` for the combined reproducibility check, including the exploratory diagnostics below.
 The report rebuilds `tables/sign_primary.md`, `sign_pairs.md`, `sign_scores.md`, `sign_seeds.md` and LaTeX copies
 as well as `sign_values.json` and `sign_by_seed.csv`. The primary output uses percentage points. Speed averages
 downhill velocity at decision times within a start, then weights starts equally. Loss counts failures as 60 seconds
 or, in the sensitivity analysis, 30 seconds.
+
+### Reading the direction results
+
+The 95% interval for P2 minus Pbit at the 16 m/s target spans zero. The primary evidence is
+[the paired comparison](tables/sign_primary.md) and [every triple](tables/sign_seeds.md). The interval
+leaves the comparison unresolved. Pbit minus P1 and the change in P2 minus P1 across targets are secondary.
+
+The following checks were added **after** observing the new results. They retain every triple.
+The reproduction command writes these files under `work/rebuilt/`.
+
+* `outcomes.csv` counts finishes, misses, boundary stops and deadlines by actor and brake condition.
+  The no-gate count overlaps those outcomes. The brake column averages the applied fraction within
+  each descent, then across layouts. Pace zero denotes the actor's own brake.
+* `resets.csv` differences consecutive P2 reset counts. These measure exposure within each block of
+  51,200 decisions. They cannot establish when a policy learnt to finish. Figure 6 highlights the four
+  near-zero actors and two slow starts for contrast. The colour choices are retrospective.
+* `sensitivity.json` includes the median paired difference, win/tie/loss counts and the range of
+  leave-one-triple-out means at 16 m/s. The latter measures sensitivity to individual seeds.
+  It also gives within-view changes from 12 to 16 m/s, the achieved Pbit minus P1 speed difference
+  at 16 m/s, and the Pbit completion difference against the preview rule at that target. The loss
+  comparisons use TD3 at 16 m/s minus the preview rule at 12 m/s on matched layouts. Negative loss
+  differences favour TD3. The loss and loss30 suffixes denote 60 and 30 seconds per failure.
 
 ## Full reruns
 
@@ -113,10 +137,12 @@ python retrain.py direction
 * On an M4 MacBook Air with 16 GiB, the original jobs took 1.74 worker-hours for Hopper and 6.01 for TD3
   ski training. Evaluation and reference validation took 145.4 worker-seconds. Each run uses one CPU thread.
   The direction cohort uses three workers, one per view, and three times the earlier ski training budget.
-  Plan for an overnight run. Exact elapsed time depends on CPU temperature and power.
+  The 60 fresh actors required 22.49 worker-hours and the 62 evaluations took 183.35 worker-seconds.
+  Allow an overnight run. Concurrent worker times overlap.
 
-For a new direction study directly in the repository or to resume an interrupted local queue with its models
-still present, use `python sign_queue.py run`. On macOS, `python background.py sign_queue` starts the same
+Use `python retrain.py direction` for fresh training from the release. A separate working directory
+with an interrupted root queue and its models can resume with `python sign_queue.py run`.
+On macOS, `python background.py sign_queue` starts the same
 queue as a one-off user job with idle-sleep prevention. Choose one launch route. Keep the lid open and the
 charger attached. Check `Status.command`, `work/sign_queue.log` and `work/sign_queue.err`. Below 30% on
 battery the launcher waits between jobs. Below 2 GiB free it stops. Completed runs are verified before reuse.
@@ -142,6 +168,7 @@ speeds. Completion can saturate at the slower target. These tests cannot establi
 
 I used [OpenAI Codex](https://openai.com/codex/) with GPT-6 (CLI 0.177.4 for slalom and desktop 26.519.81530
 for the earlier benchmark) for planning, code, tests, experiment execution, analysis, figures, drafting, review
-and reproducibility checks. OpenAI's built-in search and PDF tools supported source and document checks.
+and reproducibility checks. OpenAI Codex scheduling triggered the overnight review. OpenAI's built-in search and
+PDF tools supported source and document checks.
 [Anthropic Claude Opus 5.5](https://claude.ai/) assisted earlier project planning. Numerical results come
 from the logged simulations.
