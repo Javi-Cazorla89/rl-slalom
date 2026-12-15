@@ -30,7 +30,8 @@ def prepare():
         copy(ROOT / name, SKI / name)
         copy(ROOT / name, RUN / name)
     for name in ("sign_design.json","sign_queue.py","sign_eval.py","sign_td3.py","sign_report.py","jobs.py",
-                 "sign_checks.py","frozen.py","frozen_report.py","frozen_design.json",\n                 "reach.py","reach_design.json","reach_report.py","reach_charts.py"):
+                 "sign_checks.py","frozen.py","frozen_report.py","frozen_design.json",
+                 "reach.py","reach_design.json","reach_report.py","reach_charts.py"):
         copy(ROOT / name, RUN / name)
     for name in ("hopper.py","training.py"):
         copy(ROOT / "replication/hopper" / name, HOPPER / name)

@@ -60,3 +60,16 @@ def test_empty_first_passage():
     assert len(d)==1200 and not d.gates.any()
     assert d.t.isna().all()
     assert path.t.iloc[-1]==30 and not path.passed.any()
+
+
+def test_replay_preparation(tmp_path, monkeypatch):
+    import retrain
+    work = tmp_path / "rerun"
+    for key, path in [("RUN",work),("REPLICATION",work/"replication"),("HOPPER",work/"replication/hopper"),
+                      ("SKI",work/"replication/ski")]:
+        monkeypatch.setattr(retrain,key,path)
+    retrain.prepare()
+    retrain.prepare()
+    for name in ("reach.py","reach_report.py","reach_charts.py","reach_design.json","frozen_report.py"):
+        assert (work/name).read_bytes()==(retrain.ROOT/name).read_bytes()
+    assert not (work/"models").exists()

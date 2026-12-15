@@ -1,6 +1,6 @@
 # Is one bit enough? Gate preview and speed in TD3 slalom
 
-**[Release slalom-v5](https://github.com/Javi-Cazorla89/rl-slalom/tree/slalom-v5)** · [Analysis files](replication/outputs) · [Direction design](sign_design.json)
+**[Release slalom-v5.1](https://github.com/Javi-Cazorla89/rl-slalom/tree/slalom-v5.1)** · [Analysis files](replication/outputs) · [Direction design](sign_design.json)
 
 A synthetic slalom course has ten finite openings. A controller chooses continuous steering and braking. The
 question is whether a policy can prepare the next turn from its direction alone, and whether the answer changes
@@ -211,6 +211,7 @@ python retrain.py slalom
 python retrain.py summarise
 python retrain.py direction
 python retrain.py frozen
+python retrain.py reach
 ```
 
 * Hopper uses TD3 and DDPG, seeds 0–4, 300,000 steps per run, deterministic tests every 5,000 steps on
