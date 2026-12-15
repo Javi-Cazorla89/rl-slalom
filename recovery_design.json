@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-15",
+  "scope": "Two prospective evaluations after analysing first misses and single wrong cues. Reuse final direction-study models 200-219. No training or changes to the earlier primary endpoint.",
+  "bank": "rhythm",
+  "recovery": 830000,
+  "validation": 840000,
+  "benchmark": 850000,
+  "count": 400,
+  "validation_count": 160,
+  "targets": [12, 16],
+  "extra_m": 7,
+  "design": "Keep all ten gates. Move gates 2-10 down the slope together by 0 or 7 m. Apply the truthful or reversed direction only until clearing gate one. Restore truthful observation thereafter. Cross both changes within layout, actor and brake target. Include every start. P1 receives both nominal cue labels as a negative control.",
+  "primary": "Pbit fraction passing the first two gates with true minus reversed cue on short gaps, minus the same contrast on long gaps, at 16 m/s. Predict positive. Require the paired 95% interval above zero. Secondary at 12 m/s. Compare signed velocity towards gate two at the first decision past gate one. Check identical first-exit states between twins and identical outcomes for both P1 cue labels.",
+  "benchmark_target": 16,
+  "shift": [0, 0.1, 0.2, 0.3, 0.4, 0.5],
+  "position": [2, 3, 4, 5],
+  "velocity": [0, 0.5, 1, 1.5],
+  "selection": "Exhaustive preview steering grid at 16 m/s. Maximise full completion over the validation layouts. Break ties by lower mean loss charging failures 60 s, then grid order. The original is (0.2, 3, 1). Keep the brake and time floor unchanged. Fix and record the choice before any benchmark rollout.",
+  "comparison": "On the separate benchmark layouts compare Pbit minus selected rule full completion at 16 m/s. Also report the original rule, mean speed and time loss at 30 and 60 s per failure. Each rule observes full geometry and is deterministic. Resample courses only for contrasts between rules. No reselection on test data.",
+  "analysis": "Pointwise percentile intervals, 10000 draws with NumPy RNG seed 0. Resample paired training seeds and paired layouts independently, retaining all conditions within a draw. Conditional on the fixed selected rule. All additional analyses descriptive."
+}
