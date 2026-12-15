@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-15",
+  "scope": "Exploratory follow-up after the direction results. Keep the original primary contrast, all final actors and all layouts.",
+  "models": "sign, trained once, seeds 200 to 219, no updates or checkpoint selection",
+  "first": 760000,
+  "count": 240,
+  "bank": "rhythm",
+  "targets": [12,16],
+  "reliability": [0,25,50,75,90,100],
+  "errors": "One common independent uniform draw per layout and each of nine turns. Correct when U < reliability / 100, held for every approach. Compare against P1 and truthful Pbit at each target. Focus on 90% versus perfect and its change with target. No interpolation between tested values.",
+  "noise_offset": 10000000,
+  "geometry": "Preserve first gate and turn directions. Change the spread about the generator midpoint in only one dimension at a time. Compare high minus low in the P2 minus Pbit gap. Retain the centre and preview rules as feasibility references.",
+  "axes": ["lateral","gap","width"],
+  "scales": [0.5,1.5],
+  "decoy": "At ordinary and high spread, change only the named preview feature in P2 to an independent draw from the same generator and scale. Preserve the true sign and true current gate. Contrast truthful minus decoy in matched starts.",
+  "donor_offset": 20000,
+  "standard_offset": 10000,
+  "value": "Native brakes on unseen standard and rhythm layouts. Compare entry online Q1 and Q2 with deterministic discounted return, log steering and brake saturation at 0.99. No training history inferred.",
+  "inference": "Pointwise descriptive intervals. Crossed bootstrap of matched triples and layouts with their error patterns, 10000 draws and RNG seed 0. Each fixed rule contributes one outcome per layout per setting."
+}
