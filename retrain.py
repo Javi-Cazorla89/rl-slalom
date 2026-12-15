@@ -31,7 +31,8 @@ def prepare():
         copy(ROOT / name, RUN / name)
     for name in ("sign_design.json","sign_queue.py","sign_eval.py","sign_td3.py","sign_report.py","jobs.py",
                  "sign_checks.py","frozen.py","frozen_report.py","frozen_design.json",
-                 "reach.py","reach_design.json","reach_report.py","reach_charts.py"):
+                 "reach.py","reach_design.json","reach_report.py","reach_charts.py",
+                 "recovery.py","recovery_design.json","recovery_report.py"):
         copy(ROOT / name, RUN / name)
     for name in ("hopper.py","training.py"):
         copy(ROOT / "replication/hopper" / name, HOPPER / name)
@@ -90,8 +91,8 @@ def slalom():
 
 
 if __name__=="__main__":
-    if sys.argv[1:] not in (["prepare"],["hopper"],["slalom"],["direction"],["summarise"],["frozen"],["reach"]):
-        sys.exit("Usage: python retrain.py prepare | hopper | slalom | direction | summarise | frozen | reach")
+    if sys.argv[1:] not in (["prepare"],["hopper"],["slalom"],["direction"],["summarise"],["frozen"],["reach"],["recovery"]):
+        sys.exit("Usage: python retrain.py prepare | hopper | slalom | direction | summarise | frozen | reach | recovery")
     prepare()
     if sys.argv[1]=="hopper":
         hopper()
@@ -106,6 +107,9 @@ if __name__=="__main__":
     elif sys.argv[1]=="reach":
         run(RUN,"reach.py")
         run(RUN,"reach_report.py")
+    elif sys.argv[1]=="recovery":
+        run(RUN,"recovery.py")
+        run(RUN,"recovery_report.py")
     elif sys.argv[1]=="summarise":
         run(REPLICATION,"estimates.py")
         run(REPLICATION,"charts.py")

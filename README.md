@@ -1,6 +1,6 @@
-# Is one bit enough? Gate preview and speed in TD3 slalom
+# Gate preview and turn preparation in simulated slalom with TD3
 
-**[Release slalom-v5.1](https://github.com/Javi-Cazorla89/rl-slalom/tree/slalom-v5.1)** · [Analysis files](replication/outputs) · [Direction design](sign_design.json)
+**[Release slalom-v6](https://github.com/Javi-Cazorla89/rl-slalom/tree/slalom-v6)** · [Analysis files](replication/outputs) · [Direction design](sign_design.json)
 
 A synthetic slalom course has ten finite openings. A controller chooses continuous steering and braking. The
 question is whether a policy can prepare the next turn from its direction alone, and whether the answer changes
@@ -26,14 +26,14 @@ In an existing environment just activate it. Run the following from the reposito
 
 ```sh
 python reproduce.py
-python -m pytest -q --deselect=test_pipeline.py::test_study \
+python -m pytest -q --ignore=work --deselect=test_pipeline.py::test_study \
   --deselect=test_sign.py::test_complete_study --deselect=test_follow.py::test_follow_study
 ```
 
 The first command verifies the [input hashes](replication/inputs.sha256), then checks the 60 fresh
-training logs, 62 direction evaluations, 162 subsequent evaluations and 60 replay records against their configurations. It writes to `work/rebuilt/`. It recalculates
+training logs, 62 direction evaluations, 162 subsequent evaluations, 60 replay records and 62 recovery and controller records against their configurations. It writes to `work/rebuilt/`. It recalculates
 the point estimates, uncertainty intervals,
-eight main tables and eight main figures plus four supplementary tables and four supplementary figures. It compares all 41 output files byte for byte with the
+nine main tables and eight main figures plus eight supplementary tables and seven supplementary figures. It compares all 53 output files byte for byte with the
 [reference outputs](replication/outputs). There is no network, training, model download or external dataset in
 this step. Allow a few minutes. The second command skips the three integration tests that train small policies.
 Running the entire test suite includes those training steps. Floating point libraries can produce small last-digit differences on other
@@ -49,7 +49,7 @@ xelatex figures.tex
 cd ../..
 ```
 
-Tectonic can also compile `figures.tex`. The seven-page output includes reading notes for the direction cohort and frozen evaluations.
+Tectonic can also compile `figures.tex`. The supplement includes reading notes for the direction cohort and frozen evaluations.
 
 | Item | Run records and calculation |
 | --- | --- |
@@ -59,14 +59,17 @@ Tectonic can also compile `figures.tex`. The seven-page output includes reading 
 | Figure 3 and Table 2 | Original TD3 seeds 30–39 and fixed reference records in `replication/ski/` |
 | Table 3 | Matched layouts in `replication/diagnostic/` with and without six longer gaps |
 | Figure 4, Figure S1 and Table 4 | Matched layouts in `replication/holdout/`, frozen steering and common brake law |
-| Tables 5–6, Table S1 and Figure S3 | Fresh study records in the root results and configs folders, checked by `sign_checks.py` |
-| Figure 5 | First-turn model on replayed exit states, `reach.tex` and `example.csv` |
-| Figure 6 and Table S2 | Cue reliability, `cue_curve.tex`, `cue_curve.csv` and `table8.tex` |
-| Table 7 and Tables S3–S4 | Physical changes and donor cues, `table12.tex`, `table9.tex` and `table10.tex` respectively |
-| Figure 7 | Three P2 paths under learned braking on the first fresh course, `failure_paths.tex` |
-| Figure 8 and Table 8 | Online critic estimates at entry and realised returns, `critics.tex` and `table11.tex` |
+| Tables 5 and S5, Table S1 and Figure S3 | Fresh study records in the root results and configs folders, checked by `sign_checks.py` |
+| Figure 6 | First-turn model on replayed exit states, `reach.tex` and `example.csv` |
+| Figure S5 and Table S2 | Cue reliability, `cue_curve.tex`, `cue_curve.csv` and `table8.tex` |
+| Table 6 and Tables S3–S4 | Physical changes and donor cues, `table12.tex`, `table9.tex` and `table10.tex` respectively |
+| Figure S6 | Three P2 paths under learned braking on the first fresh course, `failure_paths.tex` |
+| Figure S7 and Table 9 | Online critic estimates at entry and realised returns, `critics.tex` and `table11.tex` |
 | Figure S2 | Three continuations of a shared approach for seed 30, `probes.tex` |
 | Figure S4 | Change with target for each pair of views and cue reliability against P1, `reliability.tex` |
+| Figures 5 and 7, Tables S6–S8 | Matched differences, brake example, first misses and cue errors from `gate_report.py` |
+| Figure 8 and Table 7 | Two-gate paths and recovery, `twins.tex` and `recovery.tex` |
+| Table 8 | Held-out steering rules, `benchmark.tex`, `grid.csv` and `recovery.json` |
 | Numerical checks | `validation_seed0.csv`, reference integration at 10 and 5 ms |
 
 Each evidence folder pairs `configs/<name>.json` with `results/raw/<name>.csv`. The JSON records retain
@@ -199,6 +202,30 @@ ignores changes in velocity, heading, braking and the finite control interval. I
 * Figure and table numbers follow the current report. File names from earlier releases remain stable.
   Figure S1 is `interact.tex`, Figure S3 is `comparison.tex`, and Table S1 is `table7.tex`.
 
+## Recovery distance and the steering rule
+
+The [evaluation design](recovery_design.json) was fixed after examining first misses and incorrect cues,
+before running either new evaluation. The original geometry hypothesis remains primary for training.
+All 20 Pbit and P1 policies are reused. The full courses have ten gates even when scoring only the first two.
+
+* `gate_report.py` describes the older runs retrospectively. Gate counts use all starts as their
+  denominator. The single-error subset uses scheduled errors including those never reached. A lost
+  finish is a matched finish with the true sign and a failure with the false one. The script resamples
+  the ratio of losses at the misreported gate to all lost finishes within each bootstrap draw.
+* The recovery test uses layouts 830000–830399. The first direction alone is reversed. Moving
+  gates 2–10 by 7 m preserves the entire first approach for each cue. The primary endpoint is the
+  difference in true-minus-reversed pass rates between the short and long versions at 16 m/s.
+  `recovery_report.py` verifies first-exit states, negative controls and all paired outcomes.
+* The grid has 96 triples of aim offset, position gain and exit-velocity gain. The rule requests
+  lateral acceleration `kp * e / t^2 - kv * (w - u) / t` with projected aim error `e`, estimated time
+  `t` (at least 0.35 s), desired exit velocity `w` and current lateral velocity `u`. The brake is fixed.
+  Selection on 840000–840159 maximises finishes, then minimises loss at 60 seconds, then uses grid
+  order. The selected triple (0.2, 5, 0) keeps the aim offset. Its 98.25% completion on 850000–850399
+  exceeds the original rule's 30.25% and Pbit's 90.76%. The intervals condition on this choice.
+* `recovery_seeds.csv`, `recovery.json`, `grid.csv` and `gate_checks.json` give per-seed effects,
+  aggregate contrasts, validation results and retrospective checks. The fixed rule is evaluated
+  once per course. Paired comparisons with a policy resample courses and training seeds independently.
+
 ## Full reruns
 
 Use a fresh checkout. Run one stage at a time. The commands below isolate new work under `work/retrain/`
@@ -212,6 +239,7 @@ python retrain.py summarise
 python retrain.py direction
 python retrain.py frozen
 python retrain.py reach
+python retrain.py recovery
 ```
 
 * Hopper uses TD3 and DDPG, seeds 0–4, 300,000 steps per run, deterministic tests every 5,000 steps on
@@ -231,7 +259,7 @@ python retrain.py reach
 
 Use `python retrain.py direction` for fresh training from the release. Then `python retrain.py frozen`
 scores those new weights in the isolated folder, taking several minutes on the reference laptop. It also
-regenerates the post-study outputs there. The final `reach` step replays the direction evaluations from that same directory and rebuilds the first-turn analysis. The preparation step refuses to replace different source files
+regenerates the post-study outputs there. The `reach` step replays the direction evaluations from that same directory and rebuilds the first-turn analysis. The recovery step uses the same fixed actors and searches only the hand controller grid. The preparation step refuses to replace different source files
 left by an older release. Start in a clean extraction of this release if that check fails.
 A separate working directory
 with an interrupted root queue and its models can resume with `python sign_queue.py run`.

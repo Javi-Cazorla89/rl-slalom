@@ -1,0 +1,51 @@
+"""Checks on the paired design with synthetic actions only."""
+import numpy as np
+
+from recovery import PLAN, GRID, ORIGINAL, layouts, first_pair, twins, steer, reference, select
+from sign_eval import race
+from slalom import Slalom, pursuit, course
+
+
+def test_new_banks():
+    banks = [set(layouts(k)) for k in ("validation","benchmark","recovery")]
+    assert len(set.union(*banks)) == sum(map(len,banks))
+    assert len(GRID) == len(set(GRID)) == 96
+    assert min(set.union(*banks)) > 800239
+
+
+def test_twins():
+    a = course(120,"rhythm")
+    b = twins(a)
+    assert a[0] == b[0]
+    np.testing.assert_allclose(np.array(b)[1:] - a[1:], np.tile([0,7,0],(9,1)), atol=1e-12)
+    w = np.zeros((2,18))
+    w[0,11] = .25
+    actor = [(w,np.zeros(2))]
+    for view in ("P1","Pbit"):
+        env = Slalom(view)
+        for rev in (0,1):
+            pairs = []
+            for gates in (a,b):
+                path = []
+                first_pair(env,actor,120,gates,16,rev,path)
+                pairs.append([row for row in path if row[-1]==0])
+            assert pairs[0] == pairs[1]
+            if not rev:
+                prev = pairs
+            else:
+                assert (prev == pairs) == (view == "P1")
+
+
+def test_original_steering():
+    env = Slalom("lookahead")
+    for start in range(20):
+        gates = course(start,PLAN["bank"])
+        assert reference(env,start,gates,ORIGINAL) == race(env,None,start,gates,16)
+        env.reset(seed=start, options=dict(gates=gates))
+        for k in GRID:
+            assert steer(env,k,16)[1] == pursuit(env,False,16)[1]
+
+
+def test_ties():
+    rows = [[0,k,int(k<3),"",10,10. if k else 11.] for k in range(len(GRID))]
+    assert select(rows) == 1
