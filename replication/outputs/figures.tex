@@ -18,10 +18,10 @@
 \makebox[\linewidth][c]{\input{race.tex}}
 \heading{2–3 \quad Hopper and paired TD3 completion}
 \input{hopper.tex}\hfill\input{seeds.tex}
-\heading{4–5 \quad Completion and change in preview gain}
+\heading{4 and S1 \quad Completion and change in preview gain}
 \input{pace.tex}\hfill\input{interact.tex}
 \newpage
-\heading{9 \quad Alternative gate positions}
+\heading{S2 \quad Alternative gate positions}
 \makebox[\linewidth][c]{\input{probes.tex}}
 \heading{Tables 1 and 3 \quad Settings and gap checks}
 \begin{minipage}[t]{.481\textwidth}\input{table1.tex}\end{minipage}\hfill
@@ -31,7 +31,7 @@
 \heading{Table 4 \quad Held-out comparison}
 \input{table4.tex}
 \newpage
-\heading{6 \quad Training resets and paired completion contrasts}
+\heading{S3 \quad Training resets and paired completion contrasts}
 \makebox[\linewidth][c]{\input{comparison.tex}}
 \heading{Tables 5 and 6 \quad Brake conditions and matched training triples}
 \begin{minipage}[t]{.481\textwidth}\vspace{0pt}\input{table5.tex}
@@ -47,28 +47,28 @@ are seeds 203 and 216. In panel B the change is the difference at 16 m/s less th
 horizontal interval uses resampled layouts and training seeds from its own cohort.
 \end{minipage}\hfill
 \begin{minipage}[t]{.481\textwidth}\vspace{0pt}\input{table6.tex}\end{minipage}
-\heading{Table 7 \quad Achieved speed and failure costs on layouts 750000 to 750399}
+\heading{Table S1 \quad Achieved speed and failure costs on layouts 750000 to 750399}
 \input{table7.tex}
 
 \newpage
-\heading{7 \quad Separating the change with target speed from cue reliability}
+\heading{S4 \quad Separating the change with target speed from cue reliability}
 \makebox[\linewidth][c]{\input{reliability.tex}}
-\heading{Table 8 \quad Reliability of the turn signal}
+\heading{Table S2 \quad Reliability of the turn signal}
 \input{table8.tex}
 
 \medskip
-Panel A uses the original 400 courses for seeds 200–219. Panel B and Table 8 use 240 additional layouts.
+Panel A uses the original 400 courses for seeds 200–219. Panel B and Table S2 use 240 additional layouts.
 Error loss subtracts completion with the altered cue from completion with the correct cue. The target
 is measured in m/s. All intervals for the new comparisons resample paired triples and matched layouts.
 Lines connecting the six probabilities guide the eye.
-\heading{Table 9 \quad Changing the spread of one physical dimension}
+\heading{Table S3 \quad Changing the spread of one physical dimension}
 \input{table9.tex}
 
 \medskip
 Completion in percent. L and H give half and one and a half times the original spread. Rule denotes the
 two-gate rule. The final column is the P2 minus Pbit contrast at H less the same contrast at L.
 \newpage
-\heading{Table 10 \quad Replacing a preview input on an unchanged course}
+\heading{Table S4 \quad Replacing a preview input on an unchanged course}
 \input{table10.tex}
 
 \medskip
@@ -81,13 +81,36 @@ The sign stays correct in every test.
 
 Each dot is an actor mean on 240 rhythm layouts with learned braking. Steering is at the limit for
 absolute commands of at least 0.99. The diagonal marks equality of predicted and realised returns.
-Labels identify the four seeds highlighted in Figure 6.
+Labels identify the four seeds highlighted in Figure S3.
 
-\heading{Table 11 \quad Entry predictions and discounted returns with learned brakes}
+\heading{Table 8 \quad Entry predictions and discounted returns with learned brakes}
 \input{table11.tex}
 
 \medskip
 Each bank has its own 240 layouts. MAE averages absolute first-critic errors. Disagreement averages
 the absolute difference between the two online critics. The last column subtracts realised return
 from the first critic's prediction before averaging.
+
+\newpage
+\heading{5 \quad First-turn margins from replayed exits}
+\makebox[\linewidth][c]{\input{reach.tex}}
+
+Shading gives the lateral positions predicted by the constant-acceleration model. Both panels use the same
+opening. The dashed line extrapolates the measured velocity. See \emph{example.csv} for both states.
+\heading{6 \quad Completion with occasional incorrect signs}
+\makebox[\linewidth][c]{\input{cue_curve.tex}}
+
+Whiskers are crossed intervals for Pbit. Dashed lines show P1 means. See Table S2 for paired differences.
+\heading{Table 7 \quad Physical changes and false previews}
+\input{table12.tex}
+
+Targets are in m/s. All differences are in percentage points. The third column compares high and low
+spread. The last two subtract P2 with a donor cue from P2 with truthful preview on identical courses.
+\newpage
+\heading{7 \quad Three saved P2 policies on the first rhythm course}
+\makebox[\linewidth][c]{\input{failure_paths.tex}}
+
+Both panels show the same three runs with their own brakes. Panel A ends at 30 m downhill and
+panel B shows the full duration of each start. The first successful seed is shown beside the two
+previously identified failures with opposite braking behaviour. Points denote termination.
 \end{document}

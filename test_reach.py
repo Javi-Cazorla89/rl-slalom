@@ -33,3 +33,30 @@ def test_replay(pace):
             assert state[2:7] == next(r[:-1] for r in path if r[-1]==1)
         else:
             assert state is None
+
+
+def test_ratio():
+    from reach_report import ratio
+    a = np.array([[1.,1.],[2.,0.],[0.,2.]])
+    b = np.array([[1.,1.],[0.,2.],[2.,0.]])
+    num = np.array([[1,0],[0,0]])
+    den = np.array([[1,1],[0,1]])
+    m,x = ratio(num,den,(a,b))
+    assert m == 1/3 and x[0] == m and x[1] == 0 and np.isnan(x[2])
+
+
+def test_resampling():
+    from reach_report import ratio, weights
+    from report import crossed
+    x = np.random.default_rng(42).integers(0,2,size=(20,400))
+    m,draws = ratio(x,np.ones_like(x),weights())
+    assert m == x.mean()
+    np.testing.assert_allclose(np.percentile(draws,[2.5,97.5]),crossed(x))
+
+
+def test_empty_first_passage():
+    from reach_report import recover
+    d, path, _ = recover("P2",212)
+    assert len(d)==1200 and not d.gates.any()
+    assert d.t.isna().all()
+    assert path.t.iloc[-1]==30 and not path.passed.any()

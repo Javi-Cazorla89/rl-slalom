@@ -1,5 +1,7 @@
 # Is one bit enough? Gate preview and speed in TD3 slalom
 
+**[Release slalom-v5](https://github.com/Javi-Cazorla89/rl-slalom/tree/slalom-v5)** · [Analysis files](replication/outputs) · [Direction design](sign_design.json)
+
 A synthetic slalom course has ten finite openings. A controller chooses continuous steering and braking. The
 question is whether a policy can prepare the next turn from its direction alone, and whether the answer changes
 with the time available to turn.
@@ -29,9 +31,9 @@ python -m pytest -q --deselect=test_pipeline.py::test_study \
 ```
 
 The first command verifies the [input hashes](replication/inputs.sha256), then checks the 60 fresh
-training logs, 62 direction evaluations and 162 subsequent evaluation files against their configurations. It writes to `work/rebuilt/`. It recalculates
+training logs, 62 direction evaluations, 162 subsequent evaluations and 60 replay records against their configurations. It writes to `work/rebuilt/`. It recalculates
 the point estimates, uncertainty intervals,
-eleven tables and nine vector figures. It compares all 31 output files byte for byte with the
+eight main tables and eight main figures plus four supplementary tables and four supplementary figures. It compares all 41 output files byte for byte with the
 [reference outputs](replication/outputs). There is no network, training, model download or external dataset in
 this step. Allow a few minutes. The second command skips the three integration tests that train small policies.
 Running the entire test suite includes those training steps. Floating point libraries can produce small last-digit differences on other
@@ -47,7 +49,7 @@ xelatex figures.tex
 cd ../..
 ```
 
-Tectonic can also compile `figures.tex`. The five-page output includes reading notes for the direction cohort and frozen evaluations.
+Tectonic can also compile `figures.tex`. The seven-page output includes reading notes for the direction cohort and frozen evaluations.
 
 | Item | Run records and calculation |
 | --- | --- |
@@ -56,12 +58,15 @@ Tectonic can also compile `figures.tex`. The five-page output includes reading n
 | Figure 2 | Five paired returns in `replication/hopper/results/raw/`, 60 evaluations per seed |
 | Figure 3 and Table 2 | Original TD3 seeds 30–39 and fixed reference records in `replication/ski/` |
 | Table 3 | Matched layouts in `replication/diagnostic/` with and without six longer gaps |
-| Figures 4–5 and Table 4 | New layouts in `replication/holdout/`, same frozen policies and common brake law |
-| Figure 6 and Tables 5–7 | Fresh study records in the root results and configs folders, checked by `sign_checks.py` |
-| Figure 7 and Table 8 | Change with target on the original 400 layouts and reliability sweep on 240 additional layouts |
-| Tables 9–10 | Matched changes in physical spread and individual preview cues on those 240 layouts |
-| Figure 8 and Table 11 | Online critic estimates at entry, realised returns and action limits on 240 layouts per bank |
-| Figure 9 | First paired approach to the three recorded continuations, seed 30 |
+| Figure 4, Figure S1 and Table 4 | Matched layouts in `replication/holdout/`, frozen steering and common brake law |
+| Tables 5–6, Table S1 and Figure S3 | Fresh study records in the root results and configs folders, checked by `sign_checks.py` |
+| Figure 5 | First-turn model on replayed exit states, `reach.tex` and `example.csv` |
+| Figure 6 and Table S2 | Cue reliability, `cue_curve.tex`, `cue_curve.csv` and `table8.tex` |
+| Table 7 and Tables S3–S4 | Physical changes and donor cues, `table12.tex`, `table9.tex` and `table10.tex` respectively |
+| Figure 7 | Three P2 paths under learned braking on the first fresh course, `failure_paths.tex` |
+| Figure 8 and Table 8 | Online critic estimates at entry and realised returns, `critics.tex` and `table11.tex` |
+| Figure S2 | Three continuations of a shared approach for seed 30, `probes.tex` |
+| Figure S4 | Change with target for each pair of views and cue reliability against P1, `reliability.tex` |
 | Numerical checks | `validation_seed0.csv`, reference integration at 10 and 5 ms |
 
 Each evidence folder pairs `configs/<name>.json` with `results/raw/<name>.csv`. The JSON records retain
@@ -108,7 +113,7 @@ The reproduction command writes these files under `work/rebuilt/`.
   The no-gate count overlaps those outcomes. The brake column averages the applied fraction within
   each descent, then across layouts. Pace zero denotes the actor's own brake.
 * `resets.csv` differences consecutive P2 reset counts. These measure exposure within each block of
-  51,200 decisions. They cannot establish when a policy learnt to finish. Figure 6 highlights the four
+  51,200 decisions. They cannot establish when a policy learnt to finish. Figure S3 highlights the four
   near-zero actors and two slow starts for contrast. The colour choices are retrospective.
 * `sensitivity.json` includes the median paired difference, win/tie/loss counts and the range of
   leave-one-triple-out means at 16 m/s. The latter measures sensitivity to individual seeds.
@@ -160,6 +165,40 @@ Error includes this variability and any change of course distribution. The final
 establish when a training failure arose. Cue replacement tests use of an input after training.
 They do not estimate the effect of deleting it during training.
 
+## First-turn prediction and example trajectories
+
+The [replay design](reach_design.json) was recorded after the direction and cue results and before recovering
+states. This is exploratory. For each of the 60 saved policies, `reach.py` reconstructed the complete evaluation
+CSV in memory and required the original SHA-256 digest before writing an exit record. All 72,000 earlier
+descents matched exactly. Replays took 101.841 worker-seconds. These are repeated measurements on the
+existing sample. They add no independent runs. The extra columns measure the first control decision after
+passing the first gate, including the fractional brake command for that decision. An empty exit file is correct
+for an actor that never reached the opening. The complete start and terminal records remain in `sign_eval_*`.
+
+`python reach_report.py` uses the original logged outcomes and the replayed exits to regenerate the warning
+test, physical diagram and trajectories. Run `python reproduce.py` first so that the cue and geometry estimates
+are present too. No checkpoint is required for analysis.
+
+For remaining vertical gap L, downhill speed v, lateral speed u and next centre c with half-width w, set
+T = L/v. At the observed speed and braking, A is the lower of the acceleration limits implied by the minimum
+radius and residual grip. The margin is w + A T²/2 − |c − x − uT|. Negative margins flag risk at the second
+gate. `stationary` drops only the uT displacement, leaving speed and acceleration unchanged. This approximation
+ignores changes in velocity, heading, braking and the finite control interval. It is not a physical guarantee.
+
+* `reach_counts.csv` lists first passages, flags, true and false positives and true and false negatives. Failure
+  means the skier passed exactly one gate. Starts that never passed gate one are outside this conditional test.
+* `reach_estimates.csv` gives failure percentages with and without a flag, their difference, and the percentage
+  of all failures caught. The paired Pbit minus P1 rows give changes in signed lateral velocity (m/s towards
+  the next gate), warning rates and second-gate failures (percentage points). The view suffixes give levels.
+  The crossed bootstrap recomputes each ratio. Undefined draws are excluded and the number retained is given.
+  With three P1 flags at target 12, the conditional risk is too sparsely supported to interpret.
+* `reach_seeds.csv` and `reach_totals.json` give individual actors and run counts. `example.csv` identifies
+  the first flagged P1 failure at 16 with a paired Pbit pass, in seed and layout order. The trajectory panel
+  shows the first successful P2 seed and two previously identified failures on course 750000. Both examples
+  illustrate how the comparisons work. Frequencies use all eligible starts.
+* Figure and table numbers follow the current report. File names from earlier releases remain stable.
+  Figure S1 is `interact.tex`, Figure S3 is `comparison.tex`, and Table S1 is `table7.tex`.
+
 ## Full reruns
 
 Use a fresh checkout. Run one stage at a time. The commands below isolate new work under `work/retrain/`
@@ -191,7 +230,7 @@ python retrain.py frozen
 
 Use `python retrain.py direction` for fresh training from the release. Then `python retrain.py frozen`
 scores those new weights in the isolated folder, taking several minutes on the reference laptop. It also
-regenerates the post-study outputs there. The preparation step refuses to replace different source files
+regenerates the post-study outputs there. The final `reach` step replays the direction evaluations from that same directory and rebuilds the first-turn analysis. The preparation step refuses to replace different source files
 left by an older release. Start in a clean extraction of this release if that check fails.
 A separate working directory
 with an interrupted root queue and its models can resume with `python sign_queue.py run`.
@@ -221,7 +260,7 @@ speeds. Completion can saturate at the slower target. These tests cannot establi
 
 I used [OpenAI Codex](https://openai.com/codex/) with GPT-6 (CLI 0.177.4 for slalom and desktop 26.519.81530
 for the earlier benchmark) for planning, code, tests, experiment execution, analysis, figures, drafting, review
-and reproducibility checks. OpenAI Codex scheduling triggered the overnight review. OpenAI's built-in search and
+and reproducibility checks. OpenAI Codex scheduling triggered the overnight review. Codex also helped derive and test the first-turn approximation and check the release. OpenAI's built-in search and
 PDF tools supported source and document checks.
 [Anthropic Claude Opus 5.5](https://claude.ai/) assisted earlier project planning. Numerical results come
 from the logged simulations.
