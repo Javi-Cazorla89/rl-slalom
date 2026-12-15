@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-15",
+  "scope": "Exploratory analysis specified after seeing completion and cue results. No fresh training, model choice, changed controls or new layouts.",
+  "source": "All 60 direction actors, the original 400 rhythm layouts and all three brake commands. Require the exact evaluation CSV digest on replay.",
+  "snapshot": "First decision state after passing gate 1. Predict a failure to pass gate 2 among starts that passed gate 1. No later gate information or fitted cut-off.",
+  "model": "T = remaining downhill gap / downhill speed. Hold speed, braking and lateral capacity fixed. A = min(speed squared / radius, sqrt(grip squared - braking squared)). Margin = next half-width + A T squared / 2 - absolute lateral error after coasting for T.",
+  "predictions": "At target 16, P1 should fail more often after a negative margin than a nonnegative one. Compare with the same calculation omitting lateral drift. Direction should increase signed exit velocity towards gate 2 and reduce negative margins on common first passages. Also report 12 and learned braking, counts and misses outside the flag.",
+  "uncertainty": "Pointwise percentile intervals, 10000 draws at seed 0. Resample whole matched training triples and shared courses independently, recomputing each ratio over applicable crossings. Omit undefined bootstrap draws and count them.",
+  "illustrations": "First layout, native P2, first successful seed and the previously identified contrasting failures 212 and 215. Physics diagram uses the first flagged P1 failure at target 16 in seed then layout order with a matched Pbit pass."
+}
