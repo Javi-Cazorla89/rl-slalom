@@ -1,6 +1,6 @@
-# Gate preview and turn preparation in simulated slalom with TD3
+# Looking ahead in simulated slalom with TD3
 
-**[Release slalom-v6](https://github.com/Javi-Cazorla89/rl-slalom/tree/slalom-v6)** · [Analysis files](replication/outputs) · [Direction design](sign_design.json)
+**[Release slalom-v7](https://github.com/Javi-Cazorla89/rl-slalom/tree/slalom-v7)** · [Analysis files](replication/outputs) · [Direction design](sign_design.json)
 
 A synthetic slalom course has ten finite openings. A controller chooses continuous steering and braking. The
 question is whether a policy can prepare the next turn from its direction alone, and whether the answer changes
@@ -33,14 +33,14 @@ python -m pytest -q --ignore=work --deselect=test_pipeline.py::test_study \
 The first command verifies the [input hashes](replication/inputs.sha256), then checks the 60 fresh
 training logs, 62 direction evaluations, 162 subsequent evaluations, 60 replay records and 62 recovery and controller records against their configurations. It writes to `work/rebuilt/`. It recalculates
 the point estimates, uncertainty intervals,
-nine main tables and eight main figures plus eight supplementary tables and seven supplementary figures. It compares all 53 output files byte for byte with the
+four main tables, six main figures and the supporting analyses. It compares all 57 output files byte for byte with the
 [reference outputs](replication/outputs). There is no network, training, model download or external dataset in
 this step. Allow a few minutes. The second command skips the three integration tests that train small policies.
 Running the entire test suite includes those training steps. Floating point libraries can produce small last-digit differences on other
 systems. The exact comparison will flag these too. Inspect `estimates.csv` for unrounded values, and
 `values.json` for the quantities used in the text. Do not use Python's optimisation flag, which disables assertions.
 
-The figures and tables are exactly the TeX fragments used in the report. The plots use editable TikZ. To view the figures and tables together, use XeLaTeX with Times New
+The six figures and four tables use the same TeX fragments as the report. The plots use editable TikZ. To view the figures and tables together, use XeLaTeX with Times New
 Roman, fontspec, geometry, booktabs, xcolor and TikZ. LaTeX is optional for checking numbers.
 
 ```sh
@@ -51,26 +51,30 @@ cd ../..
 
 Tectonic can also compile `figures.tex`. The supplement includes reading notes for the direction cohort and frozen evaluations.
 
-| Item | Run records and calculation |
+| Item | Regenerated file and records |
 | --- | --- |
-| Table 1 | Logged settings across the two Hopper methods and both original ski views |
-| Figure 1 | First rhythm layout, seed 30 trajectories in `replication/ski/results/raw/cross_*_traces.csv` |
-| Figure 2 | Five paired returns in `replication/hopper/results/raw/`, 60 evaluations per seed |
-| Figure 3 and Table 2 | Original TD3 seeds 30–39 and fixed reference records in `replication/ski/` |
-| Table 3 | Matched layouts in `replication/diagnostic/` with and without six longer gaps |
-| Figure 4, Figure S1 and Table 4 | Matched layouts in `replication/holdout/`, frozen steering and common brake law |
-| Tables 5 and S5, Table S1 and Figure S3 | Fresh study records in the root results and configs folders, checked by `sign_checks.py` |
-| Figure 6 | First-turn model on replayed exit states, `reach.tex` and `example.csv` |
-| Figure S5 and Table S2 | Cue reliability, `cue_curve.tex`, `cue_curve.csv` and `table8.tex` |
-| Table 6 and Tables S3–S4 | Physical changes and donor cues, `table12.tex`, `table9.tex` and `table10.tex` respectively |
-| Figure S6 | Three P2 paths under learned braking on the first fresh course, `failure_paths.tex` |
-| Figure S7 and Table 9 | Online critic estimates at entry and realised returns, `critics.tex` and `table11.tex` |
-| Figure S2 | Three continuations of a shared approach for seed 30, `probes.tex` |
-| Figure S4 | Change with target for each pair of views and cue reliability against P1, `reliability.tex` |
-| Figures 5 and 7, Tables S6–S8 | Matched differences, brake example, first misses and cue errors from `gate_report.py` |
-| Figure 8 and Table 7 | Two-gate paths and recovery, `twins.tex` and `recovery.tex` |
-| Table 8 | Held-out steering rules, `benchmark.tex`, `grid.csv` and `recovery.json` |
-| Numerical checks | `validation_seed0.csv`, reference integration at 10 and 5 ms |
+| Figure 1 | [Views](replication/outputs/views.tex) on the first logged fresh layout, reconstructed by `preview_report.py` using `slalom.course` |
+| Table 1 and Figure 2 | [Settings](replication/outputs/table1.tex), [Hopper](replication/outputs/hopper.tex) and logs under `replication/hopper/` and `replication/ski/` |
+| Initial comparison | [Estimates](replication/outputs/estimates.csv) for the original pairs, [spacing](replication/outputs/table3.tex) and [brakes](replication/outputs/table4.tex) |
+| Table 2 | [Completion and paired differences](replication/outputs/completion.tex) from the 60 fresh agents, [within-view changes](replication/outputs/sensitivity.json) and [changes in contrasts](replication/outputs/fixed_contrasts.csv) |
+| Figures 3 and 4 | [Full minus direction](replication/outputs/primary_pairs.tex), [direction minus current](replication/outputs/direction.tex) and [influence of each seed](replication/outputs/direction_seeds.csv) |
+| Figure 5 | [First misses](replication/outputs/first_misses.tex), [exit velocities](replication/outputs/reach_estimates.csv) and [gate counts](replication/outputs/gate_checks.json) |
+| Figure 6 and Table 3 | [Paired approaches](replication/outputs/twins.tex), [two-gate outcomes](replication/outputs/recovery.tex) and [contrasts](replication/outputs/recovery.json) |
+| Table 4 | [Steering benchmark](replication/outputs/benchmark.tex), [validation grid](replication/outputs/grid.csv) and [individual agents](replication/outputs/recovery.json) |
+| Supporting checks | [Cue replacement](replication/outputs/table10.tex), [incorrect cues](replication/outputs/table8.tex), [critic estimates](replication/outputs/table11.tex) and [training resets](replication/outputs/resets.csv) |
+
+The first three pages of [the exhibit guide](replication/outputs/figures.tex) follow the paper.
+The remaining pages contain supporting checks. The critic comparison is supplementary. It measures
+agreement and prediction errors at entry with learned brakes. It cannot identify why a particular
+agent failed to learn. Numerical integration checks use `validation_seed0.csv`.
+
+The [seed breakdown](replication/outputs/direction_seeds.csv) reports raw counts out of 400 and
+percentage-point differences for each pair. The `without` columns recalculate the overall mean after
+omitting just that row. This is a retrospective sensitivity check. All main estimates include every
+training triple. For the seed 202 example, filter [the episode log](results/raw/sign_eval_Pbit_seed202.csv)
+to pace 12. Count `finish` and inspect the smallest number of `gates` cleared. Compare pace 0
+for the same skier with its own brake. The 12 to 16 m/s change in direction minus current was calculated after inspecting
+the two settings. The original prediction concerned full minus direction at 16 m/s.
 
 Each evidence folder pairs `configs/<name>.json` with `results/raw/<name>.csv`. The JSON records retain
 the original run paths and software versions. Run times sum worker wall times and overlap during concurrent jobs.
@@ -88,7 +92,7 @@ After all 60 models pass the integrity checks, each runs on every unfiltered rhy
 with its learned brake and with feedback targets of 12 and 16 m/s. Both hand rules run at both targets.
 The primary comparison is P2 minus Pbit completion at 16 m/s. A two-sided 95% interval spanning zero is
 inconclusive. Each of 10,000 bootstrap draws resamples paired triples and matched layout indices independently.
-Exploratory contrasts include the change in P2 minus P1 from the slower to the faster target.
+The change in P2 minus P1 from the slower to the faster target was a prespecified secondary comparison.
 
 ```sh
 python sign_queue.py status
@@ -98,7 +102,8 @@ python sign_report.py
 The report command requires the complete fresh cohort and refuses missing records. The initial tag
 `slalom-v1` covered the earlier comparisons. The tag `slalom-v2` added the fresh runs and primary analysis.
 The tag `slalom-v3` added the combined reproducibility check. Use `slalom-v4` for the frozen-policy extension.
-The v5.1 release added first-turn replay. The v6 release adds two evaluation-only comparisons and checks the earlier cue breakdowns.
+The v5.1 release added first-turn replay. The v6 release added the recovery and steering tests.
+Version 7 adds the observation diagram, paired table and seed analysis from the same records.
 The report rebuilds `tables/sign_primary.md`, `sign_pairs.md`, `sign_scores.md`, `sign_seeds.md` and LaTeX copies
 as well as `sign_values.json` and `sign_by_seed.csv`. The primary output uses percentage points. Speed averages
 downhill velocity at decision times within a start, then weights starts equally. Loss counts failures as 60 seconds
@@ -200,8 +205,8 @@ ignores changes in velocity, heading, braking and the finite control interval. I
   the first flagged P1 failure at 16 with a paired Pbit pass, in seed and layout order. The trajectory panel
   shows the first successful P2 seed and two previously identified failures on course 750000. Both examples
   illustrate how the comparisons work. Frequencies use all eligible starts.
-* Figure and table numbers follow the current report. File names from earlier releases remain stable.
-  Figure S1 is `interact.tex`, Figure S3 is `comparison.tex`, and Table S1 is `table7.tex`.
+* File names from earlier releases remain stable. The exhibit guide starts with the paper figures and tables.
+  The physical approximation and critic analysis are supplementary.
 
 ## Recovery distance and the steering rule
 
@@ -259,10 +264,13 @@ python retrain.py recovery
   from its logged configuration. The summarise command writes the new estimates and drawings under
   `work/retrain/work/rebuilt/`. New wall times and potentially new model hashes are expected.
 * On an M4 MacBook Air with 16 GiB, the original jobs took 1.74 worker-hours for Hopper and 6.01 for TD3
-  ski training. Evaluation and reference validation took 145.4 worker-seconds. Each run uses one CPU thread.
+  ski training. The original evaluations and validation took 145.4 worker-seconds in total, including
+  39.9 for spacing and 45.0 for the brake comparison. Each run uses one CPU thread.
   The direction cohort uses three workers, one per view, and three times the earlier ski training budget.
   The 60 fresh actors required 22.49 worker-hours and the 62 evaluations took 183.35 worker-seconds.
-  Allow an overnight run. Concurrent worker times overlap.
+  With the later tests and replays, the recorded slalom evaluations total about 18 worker-minutes
+  (145.4 + 183.35 + 560.95 + 101.841 + 51.81 + 22.95 seconds). Allow an overnight run for training.
+  Concurrent worker times overlap.
 
 Use `python retrain.py direction` for fresh training from the release. Then `python retrain.py frozen`
 scores those new weights in the isolated folder, taking several minutes on the reference laptop. It also
@@ -294,7 +302,7 @@ speeds. Completion can saturate at the slower target. These tests cannot establi
 
 ## Acknowledgements
 
-I used [OpenAI Codex](https://openai.com/codex/) with GPT-6 (CLI 0.177.4 for slalom and desktop 26.519.81530
+I used [OpenAI Codex](https://openai.com/codex/) with GPT-6 (CLI 0.177.4 and 0.178.0-alpha.5 for slalom and desktop 26.519.81530
 for the earlier benchmark) for planning, code, tests, experiment execution, analysis, figures, drafting, review
 and reproducibility checks. OpenAI Codex scheduling triggered the overnight review. Codex also helped derive and test the first-turn approximation and check the release. OpenAI's built-in search and
 PDF tools supported source and document checks.

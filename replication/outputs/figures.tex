@@ -14,26 +14,83 @@
 \newcommand{\heading}[1]{\par\bigskip{\large\bfseries\color{ink}#1\par}\medskip}
 \setlength{\parindent}{0pt}
 \begin{document}
-\heading{1 \quad Slalom paths}
+\heading{Figure 1 \quad Three views on the first fresh course}
+\makebox[\linewidth][c]{\input{views.tex}}
+
+Downhill is up the page. Horizontal distances are exaggerated. All three views contain the same
+state and current gate. Only the direction of the next lateral step is added in B. C adds its size,
+the downhill gap and the next half-width.
+\heading{Table 1 and Figure 2 \quad Settings and the Hopper comparison}
+\begin{minipage}{.48\textwidth}\input{table1.tex}\end{minipage}\hfill
+\begin{minipage}{.48\textwidth}\centering\input{hopper.tex}\end{minipage}
+\heading{Table 2 \quad All fresh training runs}
+\input{completion.tex}
+
+\medskip
+The first three rows show completion in percent. All differences and all changes are in percentage points.
+Brackets show pointwise 95\% intervals from resampling paired training sets and layouts. Bold marks the
+primary comparison. P1 denotes current, Pbit direction and P2 full preview. The final column compares the
+two automatic brake settings. Only the change for full minus current was specified in advance.
+\newpage
+\heading{Figures 3 and 4 \quad Paired completion differences by training seed}
+\begin{minipage}{.48\textwidth}\centering\input{primary_pairs.tex}\end{minipage}\hfill
+\begin{minipage}{.48\textwidth}\centering\input{direction.tex}\end{minipage}
+
+\medskip
+Left, full minus direction at 16 m/s. Right, direction minus current at 12 (open orange) and 16 m/s
+(filled blue). Each line on the right joins the same pair on the same courses. Both panels use the same
+order. Intervals on the means resample both training seeds and layouts.
+\heading{Figure 5 \quad First misses per 100 original starts}
+\makebox[\linewidth][c]{\input{first_misses.tex}}
+
+Current minus direction at the 16 m/s target. Bars are pointwise 95\% intervals. Each run ends in one
+miss or a finish. Short and long refer to the gap before that gate.
+\newpage
+\heading{Figure 6 \quad Two approaches to the second gate}
+\makebox[\linewidth][c]{\input{twins.tex}}
+
+First direction agent and layout at the 16 m/s target. A cross marks a missed gate. Both axes have
+the same physical scale. For a given cue the approach is identical across the two versions.
+\heading{Table 3 \quad Recovery after a reversed cue}
+\input{recovery.tex}
+
+Pass rates for the first two gates in percent, by target in m/s. The difference is the original
+true minus reversed penalty less the penalty after adding seven metres. Each row covers 400 layouts
+and 20 training seeds. P1 cannot see either cue.
+\heading{Table 4 \quad Held-out steering comparison}
+\input{benchmark.tex}
+
+The first three rows report completion, downhill velocity and losses at failure penalties of 30
+and 60 seconds. The final row gives paired differences in percentage points, m/s and seconds.
+The original rule and the selected rule use next-gate geometry. Validation used 160 other courses.
+
+\medskip
+The original formula aims 20\% of the lateral step towards the next gate. It multiplies projected
+position error by \emph{3/t²} and subtracts \emph{(w−u)/t}, where \emph{w} is the lateral step divided by
+the downhill gap times downhill speed, \emph{u} is current lateral speed and \emph{t} is estimated time to gate.
+The selected formula retains the offset, raises the gain from 3 to 5 and drops the exit term.
+The grid and tie-breaking rule are recorded in recovery\_design.json.
+\newpage
+\heading{Extra checks \quad Initial slalom paths}
 \makebox[\linewidth][c]{\input{race.tex}}
-\heading{2–3 \quad Hopper and paired TD3 completion}
-\input{hopper.tex}\hfill\input{seeds.tex}
-\heading{4 and S1 \quad Completion and change in preview gain}
+\heading{Initial training pairs}
+\makebox[\linewidth][c]{\input{seeds.tex}}
+\heading{S1 \quad Initial completion and change in preview gain}
 \input{pace.tex}\hfill\input{interact.tex}
 \newpage
 \heading{S2 \quad Alternative gate positions}
 \makebox[\linewidth][c]{\input{probes.tex}}
-\heading{Tables 1 and 3 \quad Settings and gap checks}
+\heading{Initial study \quad Settings and gap checks}
 \begin{minipage}[t]{.481\textwidth}\input{table1.tex}\end{minipage}\hfill
 \begin{minipage}[t]{.481\textwidth}\input{table3.tex}\end{minipage}
-\heading{Table 2 \quad Completion by bank}
+\heading{Initial study \quad Completion by bank}
 \input{table2.tex}
-\heading{Table 4 \quad Held-out comparison}
+\heading{Initial study \quad Held-out comparison}
 \input{table4.tex}
 \newpage
 \heading{S3 \quad Training resets and paired completion contrasts}
 \makebox[\linewidth][c]{\input{comparison.tex}}
-\heading{Tables 5 and S5 \quad Brake conditions and matched training triples}
+\heading{Tables S9 and S5 \quad Brake conditions and matched training triples}
 \begin{minipage}[t]{.481\textwidth}\vspace{0pt}\input{table5.tex}
 
 \medskip
@@ -83,16 +140,18 @@ Each dot is an actor mean on 240 rhythm layouts with learned braking. Steering i
 absolute commands of at least 0.99. The diagonal marks equality of predicted and realised returns.
 Labels identify the four seeds highlighted in Figure S3.
 
-\heading{Table 9 \quad Entry predictions and discounted returns with learned brakes}
+\heading{Table S10 \quad Entry predictions and discounted returns with learned brakes}
 \input{table11.tex}
 
 \medskip
 Each bank has its own 240 layouts. MAE averages absolute first-critic errors. Disagreement averages
 the absolute difference between the two online critics. The last column subtracts realised return
-from the first critic's prediction before averaging.
+from the first critic's prediction before averaging. For P1 the mean error changes sign between
+banks despite close agreement between the critics. Both see the same incomplete observations.
+This check concerns prediction at entry. It does not explain the training failures in Figure 3.
 
 \newpage
-\heading{6 \quad First-turn margins from replayed exits}
+\heading{S8 \quad First-turn margins from replayed exits}
 \makebox[\linewidth][c]{\input{reach.tex}}
 
 Shading gives the lateral positions predicted by the constant-acceleration model. Both panels use the same
@@ -101,7 +160,7 @@ opening. The dashed line extrapolates the measured velocity. See \emph{example.c
 \makebox[\linewidth][c]{\input{cue_curve.tex}}
 
 Whiskers are crossed intervals for Pbit. Dashed lines show P1 means. See Table S2 for paired differences.
-\heading{Table 6 \quad Physical changes and false previews}
+\heading{Table S11 \quad Physical changes and false previews}
 \input{table12.tex}
 
 Targets are in m/s. All differences are in percentage points. The third column compares high and low
@@ -114,22 +173,12 @@ Both panels show the same three runs with their own brakes. Panel A ends at 30 m
 panel B shows the full duration of each start. The first successful seed is shown beside the two
 previously identified failures with opposite braking behaviour. Points denote termination.
 
-\heading{5 \quad Primary paired differences at the 16 m/s target}
-\begin{minipage}{.48\textwidth}\centering\input{primary_pairs.tex}\end{minipage}\hfill
-\begin{minipage}{.475\textwidth}
-The dots are the twenty paired differences on the 400 rhythm layouts. The mean includes every
-training triple. Its interval resamples triples and layouts. Table S5 above lists the underlying scores.
 \heading{Table S6 \quad Pbit seed 202}
-\input{brake_example.tex}
+\begin{minipage}{.48\textwidth}\input{brake_example.tex}\end{minipage}
+
+\medskip
 
 Completion in percent. Both sets use the same actor. Only the brake changes within a row.
-\end{minipage}
-\newpage
-\heading{7 \quad First misses per 100 original starts}
-\makebox[\linewidth][c]{\input{first_misses.tex}}
-
-P1 minus Pbit at the 16 m/s target. Bars are pointwise 95\% intervals. The numbers below the axis
-give the missed gate and the preceding gap type. Each start ends in a finish or one miss.
 \heading{Table S7 \quad First miss differences by gap class}
 \input{gap_counts.tex}
 
@@ -141,22 +190,4 @@ All differences are in percentage points. At 90\% reliability 93 courses had one
 The final two columns give net completion losses for the 66 short and 27 long gaps separately.
 The gate column counts extra misses at the gate described by the false cue. One boundary failure
 at 12 m/s counts in completion only.
-\heading{8 \quad Two approaches to the second gate}
-\makebox[\linewidth][c]{\input{twins.tex}}
-
-First Pbit actor and layout at the 16 m/s target, with an accurate or reversed cue before gate one.
-Cross marks a missed gate. Both axes have the same scale.
-\newpage
-\heading{Table 7 \quad Recovery after a reversed cue}
-\input{recovery.tex}
-
-Pass rates for the first two gates in percent, by target in m/s. The difference is the true minus
-reversed gap on the original course, less the corresponding gap after moving gates two to ten
-seven metres downhill. All 400 layouts and all 20 matched seeds enter each row.
-\heading{Table 8 \quad Held-out steering comparison}
-\input{benchmark.tex}
-
-The first three rows report completion, downhill velocity and losses at failure penalties of 30
-and 60 seconds. The final row gives paired differences in percentage points, m/s and seconds.
-The original rule and the selected rule use next-gate geometry. The validation grid uses 160 other courses.
 \end{document}

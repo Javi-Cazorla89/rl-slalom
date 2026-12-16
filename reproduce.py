@@ -56,7 +56,7 @@ def rebuild():
     subprocess.run([sys.executable, "sign_checks.py"], cwd=ROOT, check=True)
     subprocess.run([sys.executable, "frozen_report.py"], cwd=ROOT, check=True)
     subprocess.run([sys.executable, "reach_report.py"], cwd=ROOT, check=True)
-    for script in ("recovery_report.py","gate_report.py"):
+    for script in ("recovery_report.py", "gate_report.py", "preview_report.py"):
         subprocess.run([sys.executable,script], cwd=ROOT, check=True)
     names = [name+".tex" for name in ASSETS] + ["values.json", "estimates.csv", "holdout.csv", "diagnostic.csv"]
     names += ["comparison.tex", "table5.tex", "table6.tex", "table7.tex", "outcomes.csv", "sensitivity.json", "resets.csv"]
@@ -66,6 +66,7 @@ def rebuild():
               "reach.tex","failure_paths.tex","cue_curve.csv","cue_curve.tex","table12.tex"]
     names += ["recovery.json","recovery.tex","recovery_seeds.csv","grid.csv","benchmark.tex","gate_checks.json",
               "primary_pairs.tex","first_misses.tex","twins.tex","gap_counts.tex","single_error.tex","brake_example.tex"]
+    names += ["views.tex", "completion.tex", "direction.tex", "direction_seeds.csv"]
     for name in names:
         if (OUT / name).read_bytes() != (RECORDS / "outputs" / name).read_bytes():
             raise ValueError(f"Recalculated file differs from the reference output: {name}")
