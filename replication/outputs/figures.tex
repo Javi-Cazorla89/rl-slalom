@@ -23,14 +23,12 @@ the downhill gap and the next half-width.
 \heading{Table 1 and Figure 2 \quad Settings and the Hopper comparison}
 \begin{minipage}{.48\textwidth}\input{table1.tex}\end{minipage}\hfill
 \begin{minipage}{.48\textwidth}\centering\input{hopper.tex}\end{minipage}
-\heading{Table 2 \quad All fresh training runs}
-\input{completion.tex}
+\heading{Table 2 \quad Completion at the two automatic brake targets}
+\input{targets.tex}
 
 \medskip
-The first three rows show completion in percent. All differences and all changes are in percentage points.
-Brackets show pointwise 95\% intervals from resampling paired training sets and layouts. Bold marks the
-primary comparison. P1 denotes current, Pbit direction and P2 full preview. The final column compares the
-two automatic brake settings. Only the change for full minus current was specified in advance.
+Each view uses the same 20 training seeds and 400 unseen courses. Brackets give pointwise 95\%
+intervals. The primary comparison is in bold. The full breakdown follows Table 4.
 \newpage
 \heading{Figures 3 and 4 \quad Paired completion differences by training seed}
 \begin{minipage}{.48\textwidth}\centering\input{primary_pairs.tex}\end{minipage}\hfill
@@ -57,7 +55,23 @@ the same physical scale. For a given cue the approach is identical across the tw
 Pass rates for the first two gates in percent, by target in m/s. The difference is the original
 true minus reversed penalty less the penalty after adding seven metres. Each row covers 400 layouts
 and 20 training seeds. P1 cannot see either cue.
-\heading{Table 4 \quad Held-out steering comparison}
+\heading{Table 4 \quad Completion with accurate, unreliable or absent cues}
+\input{cue_test.tex}
+
+\medskip
+These are whole-course finishes at a target of 16 m/s on 240 other courses, with 20 seeds per view.
+For each course all seeds share the same sequence of cue errors. The last column subtracts the
+current-gate baseline on those same courses before rounding. Table S2 gives all tested probabilities.
+\newpage
+\heading{Supplement \quad All brake conditions and changes between targets}
+\input{completion.tex}
+
+\medskip
+The first three rows show completion in percent. All differences and all changes are in percentage points.
+Brackets show pointwise 95\% intervals from resampling paired training sets and layouts. Bold marks the
+primary comparison. P1 denotes current, Pbit direction and P2 full preview. The final column compares the
+two automatic brake settings. Only the change for full minus current was specified in advance.
+\heading{Supplement \quad Held-out steering comparison}
 \input{benchmark.tex}
 
 The first three rows report completion, downhill velocity and losses at failure penalties of 30

@@ -52,17 +52,20 @@ def views(layout):
 
 
 def completion(d):
-    """Completion by view and paired changes in percentage points, with crossed intervals."""
+    """Show the two automatic brake targets together and retain all conditions in the supplement."""
     changed = json.loads((OUT / "sensitivity.json").read_text())
     pairs = pd.read_csv(OUT / "fixed_contrasts.csv", index_col="contrast")
     rows = [r"{\tstyle\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}", r"\toprule",
             r"View or difference & Learned brake & Target 12 m/s & Target 16 m/s & Change, 16 minus 12 \\",
             r"\midrule"]
+    targets = [r"{\tstyle\fontsize{10.5}{12.5}\selectfont\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}",
+               r"\toprule", r"Completion (\%) & Target 12 m/s & Target 16 m/s \\", r"\midrule"]
     for key, name in [("P1", "Current"), ("Pbit", "Direction"), ("P2", "Full"),
                       ("P2_Pbit", "Full minus direction"), ("Pbit_P1", "Direction minus current"),
                       ("P2_P1", "Full minus current")]:
         if key == "P2_Pbit":
             rows.append(r"\midrule")
+            targets += [r"\midrule", r"Paired difference (pp) & & \\[-1pt]"]
         if "_" in key:
             effect = pairs.loc["pace_"+key]
             prefix = key
@@ -73,7 +76,27 @@ def completion(d):
         if key == "P2_Pbit":
             scores[2] = r"\textbf{" + scores[2] + "}"
         rows.append(" & ".join([name, *scores, show(effect)]).replace("-", "−") + r" \\")
-    (OUT / "completion.tex").write_text("\n".join(rows+[r"\bottomrule", r"\end{tabular*}\par}"])+"\n")
+        targets.append(" & ".join([name, *scores[1:]]).replace("-", "−") + r" \\")
+    for title, table in [("completion", rows), ("targets", targets)]:
+        (OUT / f"{title}.tex").write_text("\n".join(table+[r"\bottomrule", r"\end{tabular*}\par}"])+"\n")
+
+
+def reliability():
+    """Use the same 240 layouts for every row, including the current-gate baseline."""
+    curve = pd.read_csv(OUT / "cue_curve.csv")
+    pairs = pd.read_csv(OUT / "fixed_contrasts.csv", index_col="contrast")
+    fast = curve[curve.pace == 16]
+    base = fast[fast.view == "P1"].iloc[0]
+    cue = fast[fast.view == "Pbit"].set_index("reliability")
+    rows = [r"{\tstyle\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}", r"\toprule",
+            r"Direction cue & Completion (\%) & Difference from no cue (pp) \\", r"\midrule",
+            f"No cue & {show(base)}" + r" & — \\"]
+    for level in (100, 90):
+        score = cue.loc[level]
+        gain = pairs.loc[f"gain_16_{level}"]
+        assert np.isclose(score["mean"]-base["mean"], gain["mean"])
+        rows.append(rf"{level}\% correct & {show(score)} & {show(gain)} \\".replace("-", "−"))
+    (OUT / "cue_test.tex").write_text("\n".join(rows+[r"\bottomrule", r"\end{tabular*}\par}"])+"\n")
 
 
 def direction(gain, order, d):
@@ -106,6 +129,7 @@ def rebuild():
     first = pd.read_csv("results/raw/sign_eval_P1_seed200.csv").layout
     views(int(first.iloc[0]))
     completion(d)
+    reliability()
     f = df.pivot(index="seed", columns=["view", "pace"], values="finish")
     gain = (f.Pbit-f.P1)*100/first.nunique()
     for p in (12, 16):

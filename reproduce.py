@@ -66,7 +66,7 @@ def rebuild():
               "reach.tex","failure_paths.tex","cue_curve.csv","cue_curve.tex","table12.tex"]
     names += ["recovery.json","recovery.tex","recovery_seeds.csv","grid.csv","benchmark.tex","gate_checks.json",
               "primary_pairs.tex","first_misses.tex","twins.tex","gap_counts.tex","single_error.tex","brake_example.tex"]
-    names += ["views.tex", "completion.tex", "direction.tex", "direction_seeds.csv"]
+    names += ["views.tex", "completion.tex", "targets.tex", "cue_test.tex", "direction.tex", "direction_seeds.csv"]
     for name in names:
         if (OUT / name).read_bytes() != (RECORDS / "outputs" / name).read_bytes():
             raise ValueError(f"Recalculated file differs from the reference output: {name}")

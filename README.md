@@ -1,6 +1,6 @@
 # Looking ahead in simulated slalom with TD3
 
-**[Release slalom-v7](https://github.com/Javi-Cazorla89/rl-slalom/tree/slalom-v7)** · [Analysis files](replication/outputs) · [Direction design](sign_design.json)
+**[Release slalom-v8](https://github.com/Javi-Cazorla89/rl-slalom/tree/slalom-v8)** · [Analysis files](replication/outputs) · [Direction design](sign_design.json)
 
 A synthetic slalom course has ten finite openings. A controller chooses continuous steering and braking. The
 question is whether a policy can prepare the next turn from its direction alone, and whether the answer changes
@@ -33,7 +33,7 @@ python -m pytest -q --ignore=work --deselect=test_pipeline.py::test_study \
 The first command verifies the [input hashes](replication/inputs.sha256), then checks the 60 fresh
 training logs, 62 direction evaluations, 162 subsequent evaluations, 60 replay records and 62 recovery and controller records against their configurations. It writes to `work/rebuilt/`. It recalculates
 the point estimates, uncertainty intervals,
-four main tables, six main figures and the supporting analyses. It compares all 57 output files byte for byte with the
+four main tables, six main figures and the supporting analyses. It compares all 59 output files byte for byte with the
 [reference outputs](replication/outputs). There is no network, training, model download or external dataset in
 this step. Allow a few minutes. The second command skips the three integration tests that train small policies.
 Running the entire test suite includes those training steps. Floating point libraries can produce small last-digit differences on other
@@ -56,14 +56,32 @@ Tectonic can also compile `figures.tex`. The supplement includes reading notes f
 | Figure 1 | [Views](replication/outputs/views.tex) on the first logged fresh layout, reconstructed by `preview_report.py` using `slalom.course` |
 | Table 1 and Figure 2 | [Settings](replication/outputs/table1.tex), [Hopper](replication/outputs/hopper.tex) and logs under `replication/hopper/` and `replication/ski/` |
 | Initial comparison | [Estimates](replication/outputs/estimates.csv) for the original pairs, [spacing](replication/outputs/table3.tex) and [brakes](replication/outputs/table4.tex) |
-| Table 2 | [Completion and paired differences](replication/outputs/completion.tex) from the 60 fresh agents, [within-view changes](replication/outputs/sensitivity.json) and [changes in contrasts](replication/outputs/fixed_contrasts.csv) |
+| Table 2 | [Two brake targets](replication/outputs/targets.tex) for 60 fresh agents, [all brake conditions](replication/outputs/completion.tex), [within-view changes](replication/outputs/sensitivity.json) and [changes in contrasts](replication/outputs/fixed_contrasts.csv) |
 | Figures 3 and 4 | [Full minus direction](replication/outputs/primary_pairs.tex), [direction minus current](replication/outputs/direction.tex) and [influence of each seed](replication/outputs/direction_seeds.csv) |
 | Figure 5 | [First misses](replication/outputs/first_misses.tex), [exit velocities](replication/outputs/reach_estimates.csv) and [gate counts](replication/outputs/gate_checks.json) |
 | Figure 6 and Table 3 | [Paired approaches](replication/outputs/twins.tex), [two-gate outcomes](replication/outputs/recovery.tex) and [contrasts](replication/outputs/recovery.json) |
-| Table 4 | [Steering benchmark](replication/outputs/benchmark.tex), [validation grid](replication/outputs/grid.csv) and [individual agents](replication/outputs/recovery.json) |
+| Table 4 | [Cue reliability at 16 m/s](replication/outputs/cue_test.tex), [completion intervals](replication/outputs/cue_curve.csv) and [paired differences](replication/outputs/fixed_contrasts.csv) |
+| Practical benchmark | [Steering benchmark](replication/outputs/benchmark.tex), [validation grid](replication/outputs/grid.csv) and [individual agents](replication/outputs/recovery.json) |
 | Supporting checks | [Cue replacement](replication/outputs/table10.tex), [incorrect cues](replication/outputs/table8.tex), [critic estimates](replication/outputs/table11.tex) and [training resets](replication/outputs/resets.csv) |
 
 The first three pages of [the exhibit guide](replication/outputs/figures.tex) follow the paper.
+The next page gives all brake conditions and the steering benchmark. The chosen rule had access to
+the lateral offset and was tuned on separate rhythm courses. It is a practical reference.
+
+**Which comparison answers which question?** Table 2 changes the view before training on seeds
+200–219, then tests all three groups on layouts 750000–750399. The primary estimate includes all
+training failures. Table 4 reuses the saved policies on layouts 760000–760239. Use the rows
+`gain_16_100` and `gain_16_90` in the paired differences file to compare each cue with the
+current-gate group on those 240 courses. Use `loss_16_90` to compare perfect and unreliable
+cues within the same direction agents. Each probability applies per turn. The six tested
+probabilities are in Table S2. The `layouts` column of the `scheduled_16_0` row counts courses
+with nine correct cues in the 90% condition, including scheduled turns a skier never reached.
+
+For the geometry check on those same 240 courses, use `decoy_lateral_base_16`,
+`decoy_gap_base_16` and `decoy_width_base_16`. These compare true and substituted inputs
+in the same full-preview policies. They measure reliance on individual features after training.
+The intervals are pointwise. No additional policy was fitted or selected for these checks.
+
 The remaining pages contain supporting checks. The critic comparison is supplementary. It measures
 agreement and prediction errors at entry with learned brakes. It cannot identify why a particular
 agent failed to learn. Numerical integration checks use `validation_seed0.csv`.
@@ -304,7 +322,8 @@ speeds. Completion can saturate at the slower target. These tests cannot establi
 
 I used [OpenAI Codex](https://openai.com/codex/) with GPT-6 (CLI 0.177.4 and 0.178.0-alpha.5 for slalom and desktop 26.519.81530
 for the earlier benchmark) for planning, code, tests, experiment execution, analysis, figures, drafting, review
-and reproducibility checks. OpenAI Codex scheduling triggered the overnight review. Codex also helped derive and test the first-turn approximation and check the release. OpenAI's built-in search and
-PDF tools supported source and document checks.
+and reproducibility checks. OpenAI Codex scheduling triggered the overnight review. Codex also helped
+derive and test the first-turn approximation and check the release. OpenAI's built-in search, browser
+and PDF tools supported source, course guidance and document checks.
 [Anthropic Claude Opus 5.5](https://claude.ai/) assisted earlier project planning. Numerical results come
 from the logged simulations.
