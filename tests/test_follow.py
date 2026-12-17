@@ -59,6 +59,7 @@ def test_hand_information():
     assert nominal == ev.controls(env, obs, None, "geometry", 16)
 
 
+@pytest.mark.training
 def test_follow_study(tmp_path, monkeypatch):
     for name in ev.sources():
         copyfile(name, tmp_path / name)

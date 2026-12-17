@@ -4,6 +4,7 @@ from shutil import copyfile
 
 import numpy as np
 import pandas as pd
+import pytest
 
 import courses
 import evaluate
@@ -13,6 +14,7 @@ import td3
 from training import completed
 
 
+@pytest.mark.training
 def test_study(tmp_path, monkeypatch):
     from stable_baselines3 import PPO, TD3
     for name in ("ski.py", "slalom.py", "td3.py", "evaluate.py", "PROTOCOL.md"):

@@ -1,77 +1,83 @@
-"""Verify the stored records and regenerate the statistics, tables and TeX figures without models."""
-import hashlib
-import json
+"""Rebuild the paper from the saved runs. No training or network access."""
 from pathlib import Path
-import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parent
+WORK = ROOT / "work"
 RECORDS = ROOT / "replication"
-OUT = ROOT / "work/rebuilt"
-ASSETS = ("race", "hopper", "seeds", "pace", "interact", "probes", "table1", "table2", "table3", "table4")
 
 
-def verify():
-    entries = (RECORDS / "inputs.sha256").read_text().splitlines()
-    for entry in entries:
-        checksum, name = entry.split("  ", 1)
-        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != checksum:
-            raise ValueError(f"Checksum mismatch for {name}")
-    print(f"Verified {len(entries)} inputs", flush=True)
+def sources():
+    """The original filenames used in the run checksums, grouped by role in this release."""
+    files = {}
+    for folder in ("simulator", "experiments", "analysis", "exploratory"):
+        for path in (ROOT / folder).rglob("*"):
+            if path.suffix not in (".py", ".json", ".md", ".html", ".command") or path.name == "README.md":
+                continue
+            name = path.name
+            if name in files:
+                raise ValueError(f"Duplicate study filename: {name}")
+            files[name] = path
+    files["reproduce.py"] = files.pop("rebuild.py")
+    return files
 
 
-def settings(path):
-    s = json.loads((RECORDS / path).read_text())["settings"]
-    noise = re.search(r"sigma=\[([0-9.]+)", s["action_noise"])[1]
-    return (", ".join(map(str, s["hidden"])), str(s["batch_size"]), f'{s["steps"]:,}', f"{float(noise):.2f}",
-            f'{s["learning_starts"]:,}', str(s["learning_rate"]), f'{s["buffer_size"]:,}')
-
-
-def tables():
-    values = json.loads((OUT / "values.json").read_text())
-    labels = ("Hidden units, ReLU", "Minibatch", "Steps per run", "Exploration noise", "Initial random steps",
-              "Adam learning rate", "Replay capacity")
-    a = settings("hopper/configs/hopper_TD3_seed0.json")
-    b = settings("ski/configs/td3_P1_seed30.json")
-    for p in (RECORDS / "hopper/configs").glob("hopper_[DT]*.json"):
-        assert settings(p) == a
-    for p in (RECORDS / "ski/configs").glob("td3_*.json"):
-        assert settings(p) == b
-    values["trainingrows"] = "\n".join(" & ".join(row) + r" \\" for row in zip(labels,a,b))
-    for k in range(1,5):
-        body = (RECORDS / f"table{k}.in").read_text()
-        (OUT / f"table{k}.tex").write_text(re.sub(r"@@(\w+)@@",lambda m:values[m[1]],body))
-    for key in ("diffC", "rhythmC", "interactionC", "misleadC", "safe60C"):
-        print(key, values[key])
+def prepare(folder):
+    """Make a self-contained copy with the filenames the original programs expect."""
+    files = sources()
+    # Only use logged inputs. A working checkout may also contain unrelated local runs.
+    manifest = RECORDS / "inputs.sha256"
+    files["replication/inputs.sha256"] = manifest
+    for line in manifest.read_text().splitlines():
+        _, name = line.split("  ", 1)
+        if Path(name).is_absolute() or ".." in Path(name).parts:
+            raise ValueError(f"Invalid record path: {name}")
+        files.setdefault(name, ROOT / name)
+    for path in (RECORDS / "outputs").iterdir():
+        if path.suffix in (".tex", ".json", ".csv"):
+            files[path.relative_to(ROOT)] = path
+    for name, source in files.items():
+        dest = folder / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(source, dest)
 
 
 def rebuild():
     if not __debug__:
-        raise RuntimeError("Run without Python optimisation to keep the integrity checks enabled")
-    verify()
-    for script in ("estimates.py", "charts.py"):
-        subprocess.run([sys.executable, script], cwd=RECORDS, check=True)
-    tables()
-    subprocess.run([sys.executable, "sign_checks.py"], cwd=ROOT, check=True)
-    subprocess.run([sys.executable, "frozen_report.py"], cwd=ROOT, check=True)
-    subprocess.run([sys.executable, "reach_report.py"], cwd=ROOT, check=True)
-    for script in ("recovery_report.py", "gate_report.py", "preview_report.py"):
-        subprocess.run([sys.executable,script], cwd=ROOT, check=True)
-    names = [name+".tex" for name in ASSETS] + ["values.json", "estimates.csv", "holdout.csv", "diagnostic.csv"]
-    names += ["comparison.tex", "table5.tex", "table6.tex", "table7.tex", "outcomes.csv", "sensitivity.json", "resets.csv"]
-    names += ["reliability.tex", "critics.tex", "table8.tex", "table9.tex", "table10.tex", "table11.tex",
-              "fixed_seeds.csv", "fixed_means.csv", "fixed_contrasts.csv", "fixed_totals.json"]
-    names += ["reach_counts.csv","reach_estimates.csv","reach_seeds.csv","reach_totals.json","example.csv",
-              "reach.tex","failure_paths.tex","cue_curve.csv","cue_curve.tex","table12.tex"]
-    names += ["recovery.json","recovery.tex","recovery_seeds.csv","grid.csv","benchmark.tex","gate_checks.json",
-              "primary_pairs.tex","first_misses.tex","twins.tex","gap_counts.tex","single_error.tex","brake_example.tex"]
-    names += ["views.tex", "completion.tex", "targets.tex", "cue_test.tex", "direction.tex", "direction_seeds.csv"]
-    for name in names:
-        if (OUT / name).read_bytes() != (RECORDS / "outputs" / name).read_bytes():
-            raise ValueError(f"Recalculated file differs from the reference output: {name}")
-    print(f"All {len(names)} regenerated outputs match. See {OUT}")
+        raise RuntimeError("Run without optimisation so that all integrity checks are enabled")
+    WORK.mkdir(exist_ok=True)
+    # A previous build must never supply a missing result.
+    with tempfile.TemporaryDirectory(dir=WORK) as tmp:
+        folder = Path(tmp)
+        prepare(folder)
+        subprocess.run([sys.executable, "-u", "reproduce.py"], cwd=folder, check=True)
+        subprocess.run([sys.executable, "sign_report.py"], cwd=folder, check=True, stdout=subprocess.DEVNULL)
+        scores = sorted((ROOT / "tables").glob("sign_*"))
+        if len(scores) != 10:
+            raise ValueError("Expected ten direction score files")
+        for path in scores:
+            if path.read_bytes() != (folder / "tables" / path.name).read_bytes():
+                raise ValueError(f"Recalculated score differs from {path.name}")
+        print("All 10 supporting score files match.")
+        out = WORK / "rebuilt"
+        shutil.copytree(folder / "work/rebuilt", out, dirs_exist_ok=True)
+        shutil.copytree(folder / "tables", out / "tables", dirs_exist_ok=True)
+        shutil.copy(RECORDS / "outputs/figures.tex", out)
+    print(f"Verified results and figure guide: {out}")
 
 
 if __name__ == "__main__":
-    rebuild()
+    if not sys.argv[1:]:
+        rebuild()
+    elif sys.argv[1:] == ["prepare"]:
+        folder = WORK / "study"
+        folder.mkdir(parents=True, exist_ok=False)
+        prepare(folder)
+        for path in (ROOT / "tables").glob("sign_*"):
+            shutil.copy(path, folder / "tables")
+        print(f"Study copy ready in {folder}")
+    else:
+        sys.exit("Usage: python reproduce.py [prepare]")

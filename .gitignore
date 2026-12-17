@@ -12,3 +12,41 @@ checkpoints/
 results/checks/
 
 work/
+
+# Local output from the earlier exploratory queues. The paper's archived
+# Hopper and first-pair records live under replication/.
+/configs/cross_*.json
+/configs/eval_*.json
+/configs/explore_*.json
+/configs/follow_*.json
+/configs/hopper_*.json
+/configs/pilot_*.json
+/configs/ski_*.json
+/configs/td3_*.json
+/configs/validation_seed0.json
+/results/raw/cross_*.csv
+/results/raw/eval_*.csv
+/results/raw/explore_*.csv
+/results/raw/follow_*.csv
+/results/raw/hopper_*.csv
+/results/raw/pilot_*.csv
+/results/raw/ski_*.csv
+/results/raw/td3_*.csv
+/results/raw/courses.csv
+/results/raw/validation_seed0.csv
+/results/raw/validation_seed0.npz
+/figures/*.pdf
+/figures/*.png
+/tables/cross_*
+/tables/eval_*
+/tables/explore_*
+/tables/follow_*
+/tables/hopper_*
+/tables/pace_*
+/tables/pilot_*
+/tables/preview_*
+/tables/ski_*
+/tables/reference_scores.*
+/tables/validation.*
+/tables/difficulty.*
+/tables/cue_reliability.*

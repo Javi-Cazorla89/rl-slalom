@@ -51,6 +51,7 @@ def test_brake_replacement():
     assert score(a,0) != score(b,0)
 
 
+@pytest.mark.training
 def test_complete_study(tmp_path, monkeypatch):
     """Run a tiny cohort outside the experiment and check that all pairings survive."""
     import json

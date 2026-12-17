@@ -3,6 +3,14 @@
 Two courses start with the same gate. On one, the next gate lies to the left. On the other, it lies to the right.
 Can a controller use this information before it crosses the first gate, and does that improve its chance of finishing?
 
+## Where to run these older programs
+
+For the TD3 paper, use the [main guide](../README.md). These instructions document earlier work.
+To inspect the scripts in their original layout, follow [the preparation step](../docs/running.md#inspect-individual-programs).
+Run the commands below from `work/study/`. Use the copy of `Status.command` in that directory.
+The viewer needs model weights from the exploratory experiments. The release includes the template only.
+The optional queues described here train agents. They have no role in verifying the paper.
+
 ## Watch a run
 
 Open `work/Slalom.html` in a browser. The file works offline. Use **Restart** and **Play** to watch the start,
@@ -45,13 +53,12 @@ The last line of a successful overnight log reads `Study complete`.
 
 ## Run or resume
 
-Use the pinned Python 3.11 environment in [requirements.txt](requirements.txt). For a clean replication start
+Use the pinned Python 3.11 environment in [requirements.txt](../requirements.txt). For a clean replication start
 with source files only in a fresh directory. For recovery retain the entire local run directory, including
 models. Never start a second queue while jobs are active. A fresh start or a restart after interruption uses
 
 ```sh
 conda activate rl-cw
-python -m pytest -q
 caffeinate -i python -u overnight.py run
 ```
 
@@ -76,7 +83,7 @@ that interval. A crossing outside the opening ends the run. The simulator interp
 | P2 | Current and second gates, including their spacing, lateral offset and widths |
 | P3 | Current and following two gates |
 
-![Gate information visible at the start](figures/preview.png)
+The exploratory report generates the gate diagram at `figures/preview.png`.
 
 Blue gates are visible at entry. Grey gates are hidden. The orange arrow is the single direction cue.
 The dotted line shows the reference trajectory for context and is never a policy input.
@@ -86,7 +93,7 @@ reserve the same slots for every view. The extra slots are zero when unavailable
 comparison is P2 minus P1 completion on unseen rhythm-change layouts, paired over training seeds. Fixed
 development checks monitor training. The final model always comes from the last update.
 
-See [the benchmark](HOPPER.md), [development design](DEVELOPMENT.md) and [full protocol](PROTOCOL.md).
+See [the benchmark](HOPPER.md), [development design](DEVELOPMENT.md) and [full protocol](../experiments/initial/PROTOCOL.md).
 The benchmark is a scaled comparison using current implementations. The main protocol was recorded locally
 after early development and before the main training batch. Its checksums are saved with the runs.
 
